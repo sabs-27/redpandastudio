@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12.5 Scaling Policies and Triggers</title>
+  <style>
+    :root {
+      --aws-orange: #FF9900;
+      --aws-dark: #232F3E;
+      --bg-white: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --bg-gray: #F3F4F6;
+      --border-gray: #E5E7EB;
+      --success: #10B981;
+      --danger: #DC2626;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-white);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    
+    /* Fixed Header */
+    .header-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--aws-dark);
+      color: white;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 1000;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .brand-text {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Fixed Navigation Footer */
+    .nav-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: white;
+      border-top: 1px solid var(--border-gray);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+    
+    /* Main Content Area */
+    .main-content {
+      padding-top: 80px;
+      padding-bottom: 90px;
+      max-width: 800px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    
+    /* Step Containers */
+    .step-container {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .step-container.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Typography */
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--aws-orange);
+      margin-bottom: 1rem;
+    }
+    
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--aws-dark);
+      margin-bottom: 0.75rem;
+    }
+    
+    p {
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+    }
+    
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: var(--aws-orange);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #E88C00;
+      transform: translateY(-1px);
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: var(--aws-dark);
+      border: 2px solid var(--aws-dark);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--aws-dark);
+      color: white;
+    }
+    
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+    
+    /* Mission Card (Step 1) */
+    .mission-card {
+      background: #1F2937;
+      color: white;
+      padding: 28px;
+      border-radius: 16px;
+      margin: 24px 0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .mission-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--aws-orange);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .mission-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .mission-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    
+    .mission-list li span:first-child {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    
+    .center-button {
+      display: flex;
+      justify-content: center;
+      margin: 32px 0;
+    }
+    
+    /* Concept Cards */
+    .concept-card {
+      background: var(--bg-gray);
+      border: 1px solid var(--border-gray);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    
+    .concept-card h3 {
+      color: var(--aws-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    @media (max-width: 640px) {
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+      h1 { font-size: 1.5rem; }
+      h2 { font-size: 1.25rem; }
+    }
+    
+    /* Simulation Containers */
+    .sim-box {
+      background: white;
+      border: 2px solid var(--border-gray);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      position: relative;
+    }
+    
+    .sim-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .sim-display {
+      width: 100%;
+      height: 250px;
+      background: #f9fafb;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-gray);
+    }
+    
+    /* Specific Simulation Styles */
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 10px;
+      padding: 20px;
+      height: 100%;
+      align-content: center;
+    }
+    
+    .server-box {
+      width: 60px;
+      height: 60px;
+      background: var(--aws-dark);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aws-orange);
+      font-size: 1.5rem;
+      transition: all 0.3s ease;
+      margin: 0 auto;
+    }
+    
+    .server-box.active {
+      background: var(--aws-orange);
+      color: white;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .metric-gauge {
+      width: 200px;
+      height: 200px;
+      margin: 20px auto;
+      position: relative;
+      background: conic-gradient(var(--aws-orange) 0deg var(--gauge-deg, 0deg), #e5e7eb var(--gauge-deg, 0deg) 360deg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .metric-gauge::after {
+      content: attr(data-value) '%';
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--aws-dark);
+    }
+    
+    .traffic-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 100%;
+    }
+    
+    .slider-control {
+      width: 100%;
+      margin: 10px 0;
+    }
+    
+    .slider-control label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: var(--aws-dark);
+    }
+    
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      background: var(--border-gray);
+      border-radius: 4px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      background: var(--aws-orange);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    
+    .log-output {
+      background: #1F2937;
+      color: #10B981;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    
+    /* Quiz Styles */
+    .quiz-container {
+      background: white;
+      border: 1px solid var(--border-gray);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .quiz-question {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-gray);
+    }
+    
+    .quiz-question:last-child {
+      border-bottom: none;
+    }
+    
+    .quiz-option {
+      display: block;
+      padding: 12px 16px;
+      margin: 8px 0;
+      background: var(--bg-gray);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .quiz-option:hover {
+      background: #fef3c7;
+      border-color: var(--aws-orange);
+    }
+    
+    .quiz-option.selected {
+      background: var(--aws-orange);
+      color: white;
+    }
+    
+    .quiz-option.correct {
+      background: var(--success);
+      color: white;
+    }
+    
+    .quiz-option.wrong {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .quiz-feedback {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    
+    /* Resources */
+    .resources-list {
+      list-style: none;
+      margin: 16px 0;
+    }
+    
+    .resources-list li {
+      margin: 8px 0;
+      padding: 8px;
+      background: var(--bg-gray);
+      border-radius: 6px;
+    }
+    
+    .resources-list a {
+      color: var(--aws-orange);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .resources-list a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Error Display */
+    #error-display {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background: var(--danger);
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      z-index: 10000;
+      display: none;
+      max-width: 400px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    /* Utility */
+    .text-center { text-align: center; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mt-4 { margin-top: 1rem; }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--aws-orange);
+      color: white;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .highlight-text {
+      color: var(--aws-orange);
+      font-weight: 600;
+    }
+    
+    /* Comparison Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    
+    .compare-table th, .compare-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-gray);
+    }
+    
+    .compare-table th {
+      background: var(--aws-dark);
+      color: white;
+    }
+    
+    .compare-table td {
+      background: var(--bg-gray);
+    }
+    
+    /* Step Visualization */
+    .step-viz {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+    }
+    
+    .step-node {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--border-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: white;
+      position: relative;
+    }
+    
+    .step-node.active {
+      background: var(--aws-orange);
+    }
+    
+    .step-connector {
+      flex: 1;
+      height: 4px;
+      background: var(--border-gray);
+      margin: 0 10px;
+    }
+    
+    .step-connector.active {
+      background: var(--aws-orange);
+    }
+    
+    /* Load Bar */
+    .load-bar-container {
+      width: 100%;
+      height: 30px;
+      background: var(--border-gray);
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+    }
+    
+    .load-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--aws-orange), #ff6b00);
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Header -->
+  <div class="header-bar">
+    <div class="brand-text">12.5 Scaling Policies and Triggers</div>
+  </div>
+
+  <!-- Error Display -->
+  <div id="error-display"></div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="app-content">
+
+    <!-- STEP 1: Introduction -->
+    <div id="step-1" class="step-container">
+      <div class="text-center mb-4">
+        <h1>12.5 Scaling Policies and Triggers</h1>
+        <h2>Step 1: Welcome to Auto Scaling</h2>
+      </div>
+      
+      <p class="text-center" style="font-size: 1.1rem; max-width: 600px; margin: 0 auto 24px;">
+        Master the art of building cloud infrastructure that breathes with your application's demand. 
+        Learn to configure intelligent policies that automatically add or remove capacity based on real-world signals.
+      </p>
+      
+      <div class="mission-card">
+        <div class="mission-header">
+          <span>🛡️</span> Mission Objectives
+        </div>
+        <ul class="mission-list">
+          <li><span>🎯</span> Understand how automatic scaling reacts to demand changes without human intervention</li>
+          <li><span>📊</span> Learn the relationship between CloudWatch metrics and scaling actions</li>
+          <li><span>⚖️</span> Compare different policy types and identify optimal use cases for each approach</li>
+          <li><span>🔄</span> Master cooldown periods and scaling limits to prevent infrastructure thrashing</li>
+          <li><span>🚀</span> Build confidence in hands-on policy configuration through guided simulations</li>
+        </ul>
+      </div>
+      
+      <div class="center-button">
+        <button class="btn btn-primary" onclick="window.initializeNextStep()" style="font-size: 1.1rem; padding: 16px 32px;">
+          <span>🚀</span> Initialize Learning Module
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: The Problem -->
+    <div id="step-2" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 2: The Static Infrastructure Problem</h2>
+      <p>
+        Before Auto Scaling, teams had to guess their maximum capacity needs. 
+        Run the simulation below to see what happens when you provision a fixed number of servers 
+        against variable traffic patterns.
+      </p>
+      
+      <div class="sim-box">
+        <div class="sim-controls">
+          <div class="slider-control" style="flex: 1;">
+            <label>Traffic Intensity: <span id="traffic-value">50</span>%</label>
+            <input type="range" id="traffic-slider" min="0" max="100" value="50" oninput="window.step2UpdateTraffic(this.value)">
+          </div>
+          <div class="slider-control" style="flex: 1;">
+            <label>Static Server Count: <span id="server-count-display">4</span></label>
+            <input type="range" id="server-slider" min="1" max="10" value="4" oninput="window.step2UpdateServers(this.value)">
+          </div>
+        </div>
+        
+        <div class="sim-display" id="step2-display">
+          <div class="load-bar-container" style="position: absolute; top: 20px; left: 20px; right: 20px;">
+            <div class="load-bar-fill" id="step2-load-bar" style="width: 50%;">50% Load</div>
+          </div>
+          <div class="server-grid" id="step2-servers" style="margin-top: 60px; height: 150px;">
+            <!-- Servers generated by JS -->
+          </div>
+        </div>
+        
+        <div class="log-output" id="step2-log">
+          > System initialized...
+          > Waiting for configuration changes...
+        </div>
+        
+        <button class="btn btn-secondary btn-small mt-4" onclick="window.step2Reset()">↺ Replay Scenario</button>
+      </div>
+      
+      <div class="concept-card">
+        <h3>💡 Key Insight</h3>
+        <p>Static infrastructure forces a choice between <strong>over-provisioning</strong> (wasting money on idle servers during low traffic) 
+        or <strong>under-provisioning</strong> (crashing during peak loads). Auto Scaling eliminates this trade-off.</p>
+      </div>
+    </div>
+
+    <!-- STEP 3: Core Concepts -->
+    <div id="step-3" class="step-container">
+      <h2>Step 3: The Auto Scaling Architecture</h2>
+      <p>Before diving into policy types, understand the three fundamental building blocks that make automatic scaling possible.</p>
+      
+      <div class="concept-card">
+        <h3>📊 CloudWatch Alarms (The Trigger)</h3>
+        <p>Alarms monitor metrics like CPU utilization, network traffic, or custom application data. 
+        When a metric crosses your defined threshold for a specified duration, the alarm triggers an action.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>⚡ Scaling Policies (The Logic)</h3>
+        <p>Policies define <em>what</em> happens when an alarm triggers. They specify the adjustment type 
+        (add/remove instances) and the magnitude of that adjustment.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🖥️ Auto Scaling Groups (The Target)</h3>
+        <p>The ASG is your collection of EC2 instances that act as a single logical unit. 
+        It maintains your desired capacity within the bounds of minimum and maximum limits.</p>
+      </div>
+      
+      <div class="concept-card" style="background: #fff8f0; border-color: var(--aws-orange);">
+        <h3>🔄 The Feedback Loop</h3>
+        <p style="margin: 0;"><strong>Metric Change</strong> → <strong>CloudWatch Alarm</strong> → <strong>Scaling Policy</strong> → <strong>ASG Action</strong> → <strong>New Capacity</strong> → <em>(cycle repeats)</em></p>
+      </div>
+    </div>
+
+    <!-- STEP 4: Simple Scaling -->
+    <div id="step-4" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 4: Simple Scaling Policies</h2>
+      <p>
+        Simple scaling is the most basic approach: when a threshold is breached, add or remove a fixed number of instances. 
+        Configure the threshold below and observe the behavior.
+      </p>
+      
+      <div class="sim-box">
+        <div class="two-column">
+          <div>
+            <div class="slider-control">
+              <label>CPU Threshold: <span id="simple-threshold-display">70</span>%</label>
+              <input type="range" id="simple-threshold" min="50" max="90" value="70" oninput="window.step4UpdateThreshold(this.value)">
+            </div>
+            <div class="slider-control">
+              <label>Current CPU: <span id="simple-current-display">60</span>%</label>
+              <input type="range" id="simple-current" min="0" max="100" value="60" oninput="window.step4UpdateCurrent(this.value)">
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 10px;">
+              Policy: Add 1 instance when CPU > threshold<br>
+              Cooldown: 60 seconds (simulated)
+            </p>
+          </div>
+          <div>
+            <div class="metric-gauge" id="simple-gauge" data-value="60" style="--gauge-deg: 216deg;"></div>
+            <p class="text-center" style="font-weight: 600;">Current Instances: <span id="simple-instance-count" class="highlight-text">2</span></p>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" onclick="window.step4Simulate()">▶ Run Evaluation Cycle</button>
+        <button class="btn btn-secondary btn-small" onclick="window.step4Reset()">↺ Reset</button>
+        
+        <div class="log-output" id="step4-log" style="margin-top: 12px;">
+          > Ready to evaluate scaling decision...
+        </div>
+      </div>
+      
+      <div class="concept-card">
+        <h3>⚠️ Limitations of Simple Scaling</h3>
+        <p>Simple scaling has blind spots. If traffic surges beyond your single threshold, 
+        you might need multiple cycles (each with cooldown periods) to reach adequate capacity, 
+        causing delayed responses to significant load spikes.</p>
+      </div>
+    </div>
+
+    <!-- STEP 5: Step Scaling -->
+    <div id="step-5" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 5: Step Scaling Policies</h2>
+      <p>
+        Step Scaling reacts to the <em>magnitude</em> of the breach. Different thresholds trigger different actions. 
+        This allows proportional responses to small spikes versus massive surges.
+      </p>
+      
+      <div class="sim-box">
+        <div style="margin-bottom: 16px;">
+          <p style="font-weight: 600; margin-bottom: 8px;">Step Adjustment Rules:</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem;">
+            <div style="padding: 8px; background: #fee2e2; border-radius: 6px;">0-40% CPU: Remove 2</div>
+            <div style="padding: 8px; background: #d1fae5; border-radius: 6px;">40-70% CPU: No Change</div>
+            <div style="padding: 8px; background: #fed7aa; border-radius: 6px;">70-85% CPU: Add 1</div>
+            <div style="padding: 8px; background: #fdba74; border-radius: 6px;">85-100% CPU: Add 3</div>
+          </div>
+        </div>
+        
+        <div class="slider-control">
+          <label>Simulate CPU Load: <span id="step5-cpu-display">75</span>%</label>
+          <input type="range" id="step5-cpu" min="0" max="100" value="75" oninput="window.step5Preview(this.value)">
+        </div>
+        
+        <div class="sim-display" id="step5-display" style="height: 200px; display: flex; align-items: center; justify-content: center; gap: 20px;">
+          <div style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 8px;">📊</div>
+            <div style="font-weight: 700; color: var(--aws-dark);">Metric</div>
+            <div id="step5-metric-val" style="font-size: 1.5rem; color: var(--aws-orange);">75%</div>
+          </div>
+          <div style="font-size: 2rem; color: var(--aws-orange);">→</div>
+          <div style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 8px;">⚡</div>
+            <div style="font-weight: 700; color: var(--aws-dark);">Action</div>
+            <div id="step5-action-val" style="font-size: 1.2rem; color: var(--aws-orange);">Add 1</div>
+          </div>
+          <div style="font-size: 2rem; color: var(--aws-orange);">→</div>
+          <div style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 8px;">🖥️</div>
+            <div style="font-weight: 700; color: var(--aws-dark);">Capacity</div>
+            <div id="step5-capacity-val" style="font-size: 1.5rem; color: var(--aws-orange);">3 instances</div>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" onclick="window.step5Apply()">Apply Scaling Action</button>
+        <button class="btn btn-secondary btn-small" onclick="window.step5Reset()">Reset</button>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🎯 When to Use Step Scaling</h3>
+        <p>Choose Step Scaling when you anticipate varying degrees of load increases. 
+        A 10% CPU bump might need a gentle response, while a 90% spike requires aggressive intervention.</p>
+      </div>
+    </div>
+
+    <!-- STEP 6: Target Tracking -->
+    <div id="step-6" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 6: Target Tracking Policies</h2>
+      <p>
+        Target Tracking is the "set it and forget it" approach. You specify a desired metric value 
+        (like 50% CPU utilization), and AWS automatically calculates and maintains the instance count needed.
+      </p>
+      
+      <div class="sim-box">
+        <div class="two-column">
+          <div>
+            <div class="slider-control">
+              <label>Target CPU: <span id="target-goal">50</span>%</label>
+              <input type="range" id="target-input" min="30" max="80" value="50" oninput="window.step6UpdateTarget(this.value)">
+            </div>
+            <div class="slider-control">
+              <label>Incoming Load (Request Count): <span id="load-display">1000</span></label>
+              <input type="range" id="load-input" min="500" max="5000" step="100" value="1000" oninput="window.step6UpdateLoad(this.value)">
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">
+              Target tracking automatically adjusts capacity to keep the metric at the target value.
+            </p>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+            <div style="width: 150px; height: 150px; border: 8px solid var(--aws-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; background: white;">
+              <div style="font-size: 0.9rem; color: var(--text-secondary);">Current CPU</div>
+              <div id="target-current-cpu" style="font-size: 2rem; font-weight: 700; color: var(--aws-dark);">50%</div>
+            </div>
+            <div style="font-size: 1.2rem; font-weight: 600;">
+              Instances: <span id="target-instance-count" class="highlight-text" style="font-size: 1.5rem;">2</span>
+            </div>
+          </div>
+        </div>
+        
+        <button class="btn btn-secondary btn-small" onclick="window.step6Reset()">↺ Reset Simulation</button>
+        
+        <div class="log-output" id="target-log" style="margin-top: 12px;">
+          > Target: 50% CPU utilization
+          > Current metric: 50%
+          > Capacity optimized ✓
+        </div>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🧠 The Mathematics Behind Target Tracking</h3>
+        <p>AWS uses proportional-integral-derivative (PID) control logic to converge on your target. 
+        It predicts the number of instances needed based on current metric values and adjusts continuously, 
+        eliminating the need to define multiple thresholds manually.</p>
+      </div>
+    </div>
+
+    <!-- STEP 7: Scheduled Scaling -->
+    <div id="step-7" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 7: Scheduled Scaling Actions</h2>
+      <p>
+        When traffic is predictable (e.g., business hours, marketing campaigns), 
+        Scheduled Scaling proactively adjusts capacity before the demand arrives.
+      </p>
+      
+      <div class="sim-box">
+        <div style="background: var(--aws-dark); color: white; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-weight: 600;">Schedule Configuration</span>
+            <span id="current-time-display" style="font-family: monospace; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">09:00 AM</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 0.8rem;">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px;">
+            <div class="day-box" data-day="1" style="height: 40px; background: var(--aws-orange); border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(1)"></div>
+            <div class="day-box" data-day="2" style="height: 40px; background: var(--aws-orange); border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(2)"></div>
+            <div class="day-box" data-day="3" style="height: 40px; background: var(--aws-orange); border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(3)"></div>
+            <div class="day-box" data-day="4" style="height: 40px; background: var(--aws-orange); border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(4)"></div>
+            <div class="day-box" data-day="5" style="height: 40px; background: var(--aws-orange); border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(5)"></div>
+            <div class="day-box" data-day="6" style="height: 40px; background: #374151; border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(6)"></div>
+            <div class="day-box" data-day="7" style="height: 40px; background: #374151; border-radius: 4px; cursor: pointer;" onclick="window.step7ToggleDay(7)"></div>
+          </div>
+          <p style="font-size: 0.8rem; margin-top: 8px; opacity: 0.8;">Click days to toggle scheduled scaling (Orange = Active)</p>
+        </div>
+        
+        <div class="two-column">
+          <div class="slider-control">
+            <label>Scheduled Time: <span id="schedule-time">09:00</span></label>
+            <input type="range" min="0" max="23" value="9" oninput="window.step7UpdateTime(this.value)">
+            <p style="font-size: 0.85rem; margin-top: 5px;">Set to business start time</p>
+          </div>
+          <div class="slider-control">
+            <label>Min Instances at Start: <span id="schedule-capacity">5</span></label>
+            <input type="range" min="2" max="10" value="5" oninput="window.step7UpdateCapacity(this.value)">
+            <p style="font-size: 0.85rem; margin-top: 5px;">Pre-warm capacity</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 16px; padding: 12px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid var(--success);">
+          <strong>Result:</strong> Every selected weekday at <span id="result-time">09:00</span>, 
+          Auto Scaling will ensure at least <span id="result-capacity">5</span> instances are running before traffic arrives.
+        </div>
+        
+        <button class="btn btn-secondary btn-small mt-4" onclick="window.step7Reset()">↺ Reset Schedule</button>
+      </div>
+    </div>
+
+    <!-- STEP 8: Cooldown Periods -->
+    <div id="step-8" class="step-container">
+      <h2>Step 8: Understanding Cooldown Periods</h2>
+      <p>
+        After a scaling activity completes, Auto Scaling suspends other scaling activities for a cooldown period 
+        (default 300 seconds). This prevents erratic scaling in response to transient metric fluctuations.
+      </p>
+      
+      <div class="concept-card">
+        <h3>⏱️ Why We Wait</h3>
+        <p>New instances take time to launch, initialize applications, and begin reporting metrics. 
+        Without cooldowns, CloudWatch might still see high CPU (from the old data) and trigger additional 
+        unnecessary scaling actions while instances are already spinning up.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🔥 The "Flapping" Problem</h3>
+        <p>Imagine adding an instance every 60 seconds because the metric hasn't updated yet. 
+        You could end up with 10x the capacity you need, then immediately scale back down, then up again. 
+        Cooldowns enforce a "wait and see" approach.</p>
+      </div>
+      
+      <div class="concept-card" style="background: #fffbeb;">
+        <h3>⚙️ Configuration Strategy</h3>
+        <ul style="margin-left: 20px; color: var(--text-secondary);">
+          <li><strong>Scale-out:</strong> Can be shorter (respond quickly to load)</li>
+          <li><strong>Scale-in:</strong> Should be longer (be conservative about removing capacity)</li>
+          <li><strong>Custom:</strong> Adjust based on your application's startup time</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STEP 9: Scaling Limits -->
+    <div id="step-9" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 9: Minimum and Maximum Limits</h2>
+      <p>
+        Scaling policies operate within guardrails. The Minimum capacity ensures baseline availability, 
+        while Maximum controls costs. Adjust the sliders to see how constraints affect scaling behavior.
+      </p>
+      
+      <div class="sim-box">
+        <div class="two-column">
+          <div>
+            <div class="slider-control">
+              <label>Minimum Capacity: <span id="min-cap-display">2</span></label>
+              <input type="range" id="min-cap" min="1" max="5" value="2" oninput="window.step9UpdateLimits()">
+            </div>
+            <div class="slider-control">
+              <label>Maximum Capacity: <span id="max-cap-display">8</span></label>
+              <input type="range" id="max-cap" min="5" max="12" value="8" oninput="window.step9UpdateLimits()">
+            </div>
+            <div class="slider-control">
+              <label>Desired Capacity: <span id="desired-cap-display">6</span></label>
+              <input type="range" id="desired-cap" min="1" max="12" value="6" oninput="window.step9UpdateDesired(this.value)">
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div style="width: 100%; height: 40px; background: var(--border-gray); border-radius: 20px; position: relative; overflow: hidden;">
+              <div id="limit-zone-min" style="position: absolute; left: 0; top: 0; bottom: 0; width: 20%; background: var(--aws-dark); opacity: 0.3;"></div>
+              <div id="limit-zone-desired" style="position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: var(--aws-orange); transform: translateX(-50%); transition: left 0.3s;"></div>
+              <div id="limit-zone-max" style="position: absolute; right: 0; top: 0; bottom: 0; width: 30%; background: var(--aws-dark); opacity: 0.3;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; width: 100%; margin-top: 8px; font-size: 0.85rem;">
+              <span>Min</span>
+              <span style="color: var(--aws-orange); font-weight: 600;">Current: <span id="step9-current">6</span></span>
+              <span>Max</span>
+            </div>
+          </div>
+        </div>
+        
+        <div id="step9-alert" style="margin-top: 16px; padding: 12px; border-radius: 8px; display: none;">
+          <!-- Dynamic alerts -->
+        </div>
+        
+        <div class="server-grid" id="step9-servers" style="margin-top: 20px; height: auto; min-height: 100px;">
+          <!-- Servers rendered here -->
+        </div>
+        
+        <button class="btn btn-secondary btn-small" onclick="window.step9Reset()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- STEP 10: Lifecycle Hooks -->
+    <div id="step-10" class="step-container">
+      <h2>Step 10: Instance Lifecycle Hooks</h2>
+      <p>
+        Lifecycle hooks allow you to pause instance launch or termination to perform custom actions 
+        before the instance enters or leaves service.
+      </p>
+      
+      <div class="step-viz" style="flex-direction: column; gap: 0;">
+        <div style="display: flex; width: 100%; align-items: center;">
+          <div class="step-node active">Start</div>
+          <div class="step-connector active"></div>
+          <div class="step-node active">Pending</div>
+          <div class="step-connector"></div>
+          <div class="step-node" style="background: var(--aws-orange);">Hook</div>
+          <div class="step-connector"></div>
+          <div class="step-node">Active</div>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); text-align: center;">
+          Launch Flow: Instances pause in "Pending:Wait" state to allow custom configuration scripts
+        </p>
+      </div>
+      
+      <div class="step-viz" style="flex-direction: column; gap: 0;">
+        <div style="display: flex; width: 100%; align-items: center;">
+          <div class="step-node active">Active</div>
+          <div class="step-connector active"></div>
+          <div class="step-node active">Terminating</div>
+          <div class="step-connector"></div>
+          <div class="step-node" style="background: var(--aws-orange);">Hook</div>
+          <div class="step-connector"></div>
+          <div class="step-node">Terminated</div>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); text-align: center;">
+          Termination Flow: Graceful shutdown, log upload, or connection draining before removal
+        </p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🛠️ Common Use Cases</h3>
+        <div class="two-column" style="gap: 12px;">
+          <div style="padding: 12px; background: white; border-radius: 8px; border: 1px solid var(--border-gray);">
+            <strong>Launch Hooks:</strong> Install monitoring agents, download application configuration, 
+            run health checks before registering with load balancer.
+          </div>
+          <div style="padding: 12px; background: white; border-radius: 8px; border: 1px solid var(--border-gray);">
+            <strong>Termination Hooks:</strong> Drain connections, upload logs to S3, notify external systems, 
+            complete background jobs before shutdown.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 11: Health Checks -->
+    <div id="step-11" class="step-container">
+      <span class="status-badge">Interactive Simulation</span>
+      <h2>Step 11: Health Check Replace Logic</h2>
+      <p>
+        Auto Scaling continuously monitors instance health. When an instance fails health checks, 
+        it is terminated and replaced automatically to maintain your desired capacity.
+      </p>
+      
+      <div class="sim-box">
+        <p style="margin-bottom: 12px; font-weight: 600;">Click instances to toggle health status:</p>
+        <div class="server-grid" id="health-servers" style="height: 200px;">
+          <!-- Interactive servers -->
+        </div>
+        
+        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 12px; font-size: 0.9rem;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 16px; height: 16px; background: var(--success); border-radius: 4px;"></div>
+            <span>Healthy (<span id="healthy-count">4</span>)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 16px; height: 16px; background: var(--danger); border-radius: 4px;"></div>
+            <span>Unhealthy (<span id="unhealthy-count">0</span>)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="width: 16px; height: 16px; background: var(--aws-orange); border-radius: 4px; animation: pulse 1s infinite;"></div>
+            <span>Replacing (<span id="replacing-count">0</span>)</span>
+          </div>
+        </div>
+        
+        <div class="log-output" id="health-log" style="margin-top: 12px;">
+          > Monitoring 4 instances...
+          > All instances healthy
+        </div>
+        
+        <button class="btn btn-secondary btn-small" onclick="window.step11Reset()">↺ Reset Fleet</button>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🏥 Health Check Types</h3>
+        <p><strong>EC2 Status Checks:</strong> Monitors VM hardware and software status.<br>
+        <strong>ELB Health Checks:</strong> Verifies application is responding correctly on the instance.<br>
+        <strong>Custom:</strong> Can be triggered via API from application-level monitoring.</p>
+      </div>
+    </div>
+
+    <!-- STEP 12: Dynamic vs Predictive -->
+    <div id="step-12" class="step-container">
+      <h2>Step 12: Scaling Strategies Comparison</h2>
+      <p>
+        AWS offers two high-level approaches to capacity management: reactive (Dynamic) and proactive (Predictive).
+        Understand when to apply each strategy.
+      </p>
+      
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Dynamic Scaling</th>
+            <th>Predictive Scaling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Trigger</strong></td>
+            <td>Real-time metric breaches</td>
+            <td>ML-based traffic forecasting</td>
+          </tr>
+          <tr>
+            <td><strong>Response Time</strong></td>
+            <td>Reactive (1-5 minutes)</td>
+            <td>Proactive (minutes before load)</td>
+          </tr>
+          <tr>
+            <td><strong>Best For</strong></td>
+            <td>Unpredictable, variable loads</td>
+            <td>Regular patterns, seasonal trends</td>
+          </tr>
+          <tr>
+            <td><strong>Configuration</strong></td>
+            <td>Alarms, thresholds, targets</td>
+            <td>Load history analysis, scheduling</td>
+          </tr>
+          <tr>
+            <td><strong>Cost Profile</strong></td>
+            <td>Minimal over-provisioning</td>
+            <td>Slight over-provisioning for safety</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="concept-card" style="background: #eff6ff; border-color: #3b82f6;">
+        <h3>💡 Hybrid Approach</h3>
+        <p>Advanced architectures often combine both: use Predictive Scaling for the baseline capacity based on historical patterns, 
+        then apply Dynamic Scaling to handle unexpected spikes that deviate from the forecast.</p>
+      </div>
+    </div>
+
+    <!-- STEP 13: Real-World Scenario -->
+    <div id="step-13" class="step-container">
+      <span class="status-badge">Complex Scenario</span>
+      <h2>Step 13: E-Commerce Flash Sale</h2>
+      <p>
+        Configure a complete scaling strategy for an online store expecting a Black Friday traffic spike. 
+        Combine multiple policy types to handle the surge without overspending.
+      </p>
+      
+      <div class="sim-box">
+        <div style="background: var(--aws-dark); color: white; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 0.9rem; opacity: 0.8;">Current Time</div>
+              <div style="font-size: 1.5rem; font-weight: 700;" id="scenario-time">08:00 AM</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.9rem; opacity: 0.8;">Traffic Level</div>
+              <div style="font-size: 1.5rem; font-weight: 700; color: var(--aws-orange);" id="scenario-traffic">NORMAL</div>
+            </div>
+          </div>
+          <div class="load-bar-container" style="margin-top: 12px;">
+            <div class="load-bar-fill" id="scenario-load-bar" style="width: 30%;">30% Capacity</div>
+          </div>
+        </div>
+        
+        <div class="two-column" style="margin-bottom: 16px;">
+          <div style="padding: 12px; background: #f3f4f6; border-radius: 8px;">
+            <h4 style="margin-bottom: 8px; color: var(--aws-dark);">Scheduled Action</h4>
+            <label style="font-size: 0.9rem;">
+              <input type="checkbox" id="sched-enabled" checked onchange="window.step13UpdateConfig()">
+              Pre-scale at 08:00 (+3 instances)
+            </label>
+          </div>
+          <div style="padding: 12px; background: #f3f4f6; border-radius: 8px;">
+            <h4 style="margin-bottom: 8px; color: var(--aws-dark);">Dynamic Policy</h4>
+            <label style="font-size: 0.9rem;">
+              <input type="checkbox" id="dynamic-enabled" checked onchange="window.step13UpdateConfig()">
+              Auto-scale if CPU > 70%
+            </label>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+          <button class="btn btn-primary" onclick="window.step13SimulateHour()">⏱️ Advance 1 Hour</button>
+          <button class="btn btn-secondary" onclick="window.step13SimulateFull()">▶ Run Full Day</button>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 12px;">
+          <div style="font-weight: 600;">Fleet Status:</div>
+          <div class="server-grid" id="scenario-servers" style="flex: 1; height: 80px; margin: 0;">
+            <!-- Servers -->
+          </div>
+          <div style="font-weight: 700; color: var(--aws-orange); font-size: 1.2rem;">
+            <span id="scenario-instance-count">4</span> instances
+          </div>
+        </div>
+        
+        <div class="log-output" id="scenario-log" style="max-height: 120px;">
+          > Ready for Black Friday simulation...
+          > Current capacity: 4 instances
+          > Scheduled scaling enabled: Will add 3 instances at 08:00
+        </div>
+        
+        <button class="btn btn-secondary btn-small" onclick="window.step13Reset()">↺ Reset Scenario</button>
+      </div>
+    </div>
+
+    <!-- STEP 14: Best Practices -->
+    <div id="step-14" class="step-container">
+      <h2>Step 14: Scaling Best Practices</h2>
+      <p>
+        Avoid common pitfalls and optimize your Auto Scaling configuration with these professional guidelines 
+        derived from production workloads.
+      </p>
+      
+      <div class="concept-card">
+        <h3>🐢 Scale Out Fast, Scale In Slow</h3>
+        <p>Configure aggressive scale-out policies (low thresholds, short cooldowns) to handle spikes immediately. 
+        Use conservative scale-in policies (high thresholds, long cooldowns) to prevent thrashing during metric oscillations.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>📊 Multi-Metric Strategies</h3>
+        <p>Don't rely solely on CPU. Combine metrics like ALB Request Count per Target, Network I/O, 
+        or custom CloudWatch metrics from your application. This prevents false positives from CPU-bound processes.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>🧪 Test Your Policies</h3>
+        <p>Use tools like AWS Fault Injection Simulator or open-source load testing (Artillery, Locust) 
+        to verify your scaling responds correctly <em>before</em> production traffic hits.</p>
+      </div>
+      
+      <div class="concept-card">
+        <h3>💰 Cost Optimization</h3>
+        <p>Set your minimum capacity to your baseline needs, not zero. 
+        Use Spot Instances within your Auto Scaling groups for stateless workloads to reduce compute costs by up to 90%.</p>
+      </div>
+      
+      <div class="concept-card" style="background: #fef3c7;">
+        <h3>⚠️ Common Anti-Patterns</h3>
+        <ul style="margin-left: 20px; color: var(--text-secondary);">
+          <li>Scaling based on too short a metric period (causing noise)</li>
+          <li>Ignoring instance warm-up time in cooldown configuration</li>
+          <li>Setting max capacity too low during scheduled marketing events</li>
+          <li>Not utilizing lifecycle hooks for graceful shutdowns</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STEP 15: Knowledge Check -->
+    <div id="step-15" class="step-container">
+      <h2>Step 15: Knowledge Verification</h2>
+      <p>Let's verify your understanding before you apply these concepts in production environments.</p>
+      
+      <div class="quiz-container">
+        <div class="quiz-question" id="q1-container">
+          <p style="font-weight: 600; margin-bottom: 12px;">1. Which scaling policy type is best suited for maintaining a specific metric value, such as 50% CPU utilization?</p>
+          <div class="quiz-option" onclick="window.checkAnswer(1, 0, this)" data-correct="false">A. Simple Scaling</div>
+          <div class="quiz-option" onclick="window.checkAnswer(1, 1, this)" data-correct="true">B. Target Tracking Scaling</div>
+          <div class="quiz-option" onclick="window.checkAnswer(1, 2, this)" data-correct="false">C. Scheduled Scaling</div>
+          <div class="quiz-option" onclick="window.checkAnswer(1, 3, this)" data-correct="false">D. Manual Scaling</div>
+          <div class="quiz-feedback" id="q1-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" id="q2-container">
+          <p style="font-weight: 600; margin-bottom: 12px;">2. What is the primary purpose of a cooldown period in an Auto Scaling policy?</p>
+          <div class="quiz-option" onclick="window.checkAnswer(2, 0, this)" data-correct="false">A. To reduce AWS API costs</div>
+          <div class="quiz-option" onclick="window.checkAnswer(2, 1, this)" data-correct="true">B. To prevent rapid, successive scaling activities that could cause thrashing</div>
+          <div class="quiz-option" onclick="window.checkAnswer(2, 2, this)" data-correct="false">C. To wait for user approval before scaling</div>
+          <div class="quiz-option" onclick="window.checkAnswer(2, 3, this)" data-correct="false">D. To schedule scaling during maintenance windows</div>
+          <div class="quiz-feedback" id="q2-feedback"></div>
+        </div>
+        
+        <div class="quiz-question" id="q3-container">
+          <p style="font-weight: 600; margin-bottom: 12px;">3. In Step Scaling, what determines the magnitude of the scaling adjustment?</p>
+          <div class="quiz-option" onclick="window.checkAnswer(3, 0, this)" data-correct="false">A. The age of the instances</div>
+          <div class="quiz-option" onclick="window.checkAnswer(3, 1, this)" data-correct="true">B. Which alarm threshold was breached</div>
+          <div class="quiz-option" onclick="window.checkAnswer(3, 2, this)" data-correct="false">C. The current billing cycle</div>
+          <div class="quiz-option" onclick="window.checkAnswer(3, 3, this)" data-correct="false">D. The instance type being used</div>
+          <div class="quiz-feedback" id="q3-feedback"></div>
+        </div>
+      </div>
+      
+      <div style="background: #f9fafb; padding: 20px; border-radius: 12px; margin: 20px 0;">
+        <h3>📚 Official Resources</h3>
+        <ul class="resources-list">
+          <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html" target="_blank">Amazon EC2 Auto Scaling - Simple and Step Scaling Policies</a></li>
+          <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html" target="_blank">Target Tracking Scaling Policies for Amazon EC2 Auto Scaling</a></li>
+          <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html" target="_blank">Scaling Cooldowns for Amazon EC2 Auto Scaling</a></li>
+          <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-lifecycle-hooks.html" target="_blank">Amazon EC2 Auto Scaling Lifecycle Hooks</a></li>
+          <li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-instance-termination.html" target="_blank">Controlling Which Auto Scaling Instances Terminate During Scale In</a></li>
+        </ul>
+      </div>
+      
+      <div class="center-button">
+        <button class="btn btn-primary" onclick="window.restartModule()" style="font-size: 1.1rem;">
+          ↺ Restart Module
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Fixed Navigation Footer -->
+  <div class="nav-footer">
+    <button class="btn btn-secondary" onclick="window.navigateSteps(-1)">← Previous</button>
+    <span id="step-indicator" style="font-weight: 600; color: var(--text-secondary);">Step 1 of 15</span>
+    <button class="btn btn-primary" onclick="window.navigateSteps(1)">Next →</button>
+  </div>
+
+  <script>
+    // Global Error Handler
+    window.onerror = function(message, source, lineno, colno, error) {
+      const display = document.getElementById('error-display');
+      if (display) {
+        display.style.display = 'block';
+        display.innerHTML = '<strong>Error:</strong> ' + message + '<br><small>Line: ' + lineno + '</small>';
+        setTimeout(() => { display.style.display = 'none'; }, 5000);
+      }
+      console.error('Global error:', {message, lineno});
+    };
+
+    // State Management
+    let currentStep = 1;
+    const totalSteps = 15;
+    window.stepIntervals = [];
+
+    // Navigation
+    window.navigateSteps = function(direction) {
+      // Clear any running intervals
+      if (window.stepIntervals) {
+        window.stepIntervals.forEach(clearInterval);
+        window.stepIntervals = [];
+      }
+      
+      const newStep = currentStep + direction;
+      if (newStep >= 1 && newStep <= totalSteps) {
+        const currentEl = document.getElementById('step-' + currentStep);
+        const newEl = document.getElementById('step-' + newStep);
+        
+        if (currentEl) currentEl.classList.remove('active');
+        if (newEl) newEl.classList.add('active');
+        
+        currentStep = newStep;
+        document.getElementById('step-indicator').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+        window.scrollTo(0, 0);
+        
+        // Initialize step-specific logic
+        if (currentStep === 2) window.step2Init();
+        if (currentStep === 4) window.step4Init();
+        if (currentStep === 5) window.step5Init();
+        if (currentStep === 6) window.step6Init();
+        if (currentStep === 9) window.step9Init();
+        if (currentStep === 11) window.step11Init();
+        if (currentStep === 13) window.step13Init();
+      }
+    };
+
+    window.initializeNextStep = function() {
+      window.navigateSteps(1);
+    };
+
+    window.restartModule = function() {
+      currentStep = 1;
+      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+      document.getElementById('step-1').classList.add('active');
+      document.getElementById('step-indicator').textContent = 'Step 1 of 15';
+      window.scrollTo(0, 0);
+      
+      // Reset all quiz selections
+      document.querySelectorAll('.quiz-option').forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'wrong');
+      });
+      document.querySelectorAll('.quiz-feedback').forEach(fb => {
+        fb.style.display = 'none';
+        fb.innerHTML = '';
+      });
+    };
+
+    // Swipe Detection
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', function(e) {
+      if (e.target.closest('button, input, .sim-box, .quiz-option')) return;
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+
+    document.addEventListener('touchend', function(e) {
+      if (e.target.closest('button, input, .sim-box, .quiz-option')) return;
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, false);
+
+    function handleSwipe() {
+      const threshold = 50;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > threshold) {
+        if (diff > 0) {
+          window.navigateSteps(1);
+        } else {
+          window.navigateSteps(-1);
+        }
+      }
+    }
+
+    // Quiz Logic
+    window.checkAnswer = function(questionNum, optionIndex, element) {
+      const container = document.getElementById('q' + questionNum + '-container');
+      const options = container.querySelectorAll('.quiz-option');
+      const feedback = document.getElementById('q' + questionNum + '-feedback');
+      
+      // Reset previous selection
+      options.forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'wrong');
+      });
+      
+      // Mark current selection
+      element.classList.add('selected');
+      
+      const isCorrect = element.getAttribute('data-correct') === 'true';
+      
+      if (isCorrect) {
+        element.classList.add('correct');
+        feedback.innerHTML = '✓ Correct! ' + getExplanation(questionNum);
+        feedback.style.background = '#d1fae5';
+        feedback.style.color = '#065f46';
+      } else {
+        element.classList.add('wrong');
+        feedback.innerHTML = '✗ Incorrect. ' + getExplanation(questionNum);
+        feedback.style.background = '#fee2e2';
+        feedback.style.color = '#991b1b';
+      }
+      
+      feedback.style.display = 'block';
+    };
+
+    function getExplanation(qNum) {
+      const explanations = {
+        1: 'Target Tracking scaling is specifically designed to maintain a metric at a target value, automatically calculating the required capacity.',
+        2: 'Cooldown periods prevent "thrashing" or "flapping" by ensuring instances have time to start handling load before additional scaling decisions are made.',
+        3: 'Step Scaling uses different thresholds (steps). Breaching a higher threshold triggers a larger adjustment than breaching a lower one.'
+      };
+      return explanations[qNum] || '';
+    }
+
+    // STEP 2: Static Infrastructure Problem
+    window.step2Init = function() {
+      window.step2UpdateServers(4);
+    };
+
+    window.step2UpdateTraffic = function(val) {
+      document.getElementById('traffic-value').textContent = val;
+      const loadBar = document.getElementById('step2-load-bar');
+      const servers = parseInt(document.getElementById('server-slider').value);
+      const traffic = parseInt(val);
+      
+      // Calculate load per server
+      const loadPerServer = (traffic / (servers * 25)) * 100;
+      const cappedLoad = Math.min(loadPerServer, 100);
+      
+      loadBar.style.width = cappedLoad + '%';
+      loadBar.textContent = Math.round(cappedLoad) + '% Load';
+      
+      if (cappedLoad > 90) {
+        loadBar.style.background = '#dc2626';
+        window.step2Log('ALERT: Servers overloaded! Capacity exceeded.');
+      } else if (cappedLoad < 30) {
+        loadBar.style.background = '#f59e0b';
+        window.step2Log('WARNING: Severely underutilized capacity. Wasting resources.');
+      } else {
+        loadBar.style.background = 'linear-gradient(90deg, #FF9900, #ff6b00)';
+        window.step2Log('Load distributed. Traffic: ' + traffic + '%, Servers: ' + servers);
+      }
+    };
+
+    window.step2UpdateServers = function(val) {
+      document.getElementById('server-count-display').textContent = val;
+      const grid = document.getElementById('step2-servers');
+      if (!grid) return;
+      
+      grid.innerHTML = '';
+      for (let i = 0; i < val; i++) {
+        const server = document.createElement('div');
+        server.className = 'server-box';
+        server.textContent = '🖥️';
+        grid.appendChild(server);
+      }
+      
+      // Recalculate load
+      window.step2UpdateTraffic(document.getElementById('traffic-slider').value);
+    };
+
+    window.step2Log = function(msg) {
+      const log = document.getElementById('step2-log');
+      if (log) {
+        log.innerHTML = '> ' + msg + '<br>' + log.innerHTML.split('<br>').slice(0, 4).join('<br>');
+      }
+    };
+
+    window.step2Reset = function() {
+      document.getElementById('traffic-slider').value = 50;
+      document.getElementById('server-slider').value = 4;
+      window.step2UpdateTraffic(50);
+      window.step2UpdateServers(4);
+    };
+
+    // STEP 4: Simple Scaling
+    window.step4Init = function() {
+      window.step4UpdateCurrent(60);
+    };
+
+    window.step4UpdateThreshold = function(val) {
+      document.getElementById('simple-threshold-display').textContent = val;
+    };
+
+    window.step4UpdateCurrent = function(val) {
+      document.getElementById('simple-current-display').textContent = val;
+      const gauge = document.getElementById('simple-gauge');
+      if (gauge) {
+        gauge.setAttribute('data-value', val);
+        gauge.style.setProperty('--gauge-deg', (val / 100) * 360 + 'deg');
+      }
+    };
+
+    window.step4Simulate = function() {
+      const threshold = parseInt(document.getElementById('simple-threshold').value);
+      const current = parseInt(document.getElementById('simple-current').value);
+      const log = document.getElementById('step4-log');
+      let count = parseInt(document.getElementById('simple-instance-count').textContent);
+      
+      if (current > threshold) {
+        count++;
+        log.innerHTML = '> ALARM: CPU ' + current + '% > Threshold ' + threshold + '%<br>> ACTION: Adding 1 instance<br>> New count: ' + count + '<br>' + log.innerHTML;
+        document.getElementById('simple-instance-count').textContent = count;
+      } else {
+        if (count > 1) {
+          count--;
+          log.innerHTML = '> OK: CPU ' + current + '% <= Threshold ' + threshold + '%<br>> ACTION: Removing 1 instance<br>> New count: ' + count + '<br>' + log.innerHTML;
+          document.getElementById('simple-instance-count').textContent = count;
+        } else {
+          log.innerHTML = '> OK: CPU ' + current + '% within threshold<br>> ACTION: No change (minimum reached)<br>' + log.innerHTML;
+        }
+      }
+    };
+
+    window.step4Reset = function() {
+      document.getElementById('simple-threshold').value = 70;
+      document.getElementById('simple-current').value = 60;
+      document.getElementById('simple-instance-count').textContent = '2';
+      document.getElementById('step4-log').textContent = '> Ready to evaluate scaling decision...';
+      window.step4UpdateThreshold(70);
+      window.step4UpdateCurrent(60);
+    };
+
+    // STEP 5: Step Scaling
+    window.step5Init = function() {
+      window.step5Preview(75);
+    };
+
+    window.step5Preview = function(val) {
+      document.getElementById('step5-cpu-display').textContent = val;
+      document.getElementById('step5-metric-val').textContent = val + '%';
+      
+      let action = 'No Change';
+      let instances = 4;
+      
+      if (val < 40) {
+        action = 'Remove 2';
+        instances = 2;
+      } else if (val >= 40 && val < 70) {
+        action = 'No Change';
+        instances = 4;
+      } else if (val >= 70 && val < 85) {
+        action = 'Add 1';
+        instances = 5;
+      } else {
+        action = 'Add 3';
+        instances = 7;
+      }
+      
+      document.getElementById('step5-action-val').textContent = action;
+      document.getElementById('step5-capacity-val').textContent = instances + ' instances';
+    };
+
+    window.step5Apply = function() {
+      const val = document.getElementById('step5-cpu').value;
+      window.step5Preview(val);
+      const display = document.getElementById('step5-display');
+      display.style.background = '#f0fdf4';
+      setTimeout(() => {
+        display.style.background = '#f9fafb';
+      }, 300);
+    };
+
+    window.step5Reset = function() {
+      document.getElementById('step5-cpu').value = 75;
+      window.step5Preview(75);
+    };
+
+    // STEP 6: Target Tracking
+    window.step6Init = function() {
+      window.step6UpdateTarget(50);
+      window.step6UpdateLoad(1000);
+    };
+
+    window.step6UpdateTarget = function(val) {
+      document.getElementById('target-goal').textContent = val;
+      window.step6Recalculate();
+    };
+
+    window.step6UpdateLoad = function(val) {
+      document.getElementById('load-display').textContent = val;
+      window.step6Recalculate();
+    };
+
+    window.step6Recalculate = function() {
+      const target = parseInt(document.getElementById('target-input').value);
+      const load = parseInt(document.getElementById('load-input').value);
+      
+      // Simple calculation: each instance handles 500 requests to maintain target CPU
+      const optimalInstances = Math.max(2, Math.ceil(load / (target * 10)));
+      const currentCpu = Math.round((load / (optimalInstances * 100)) * 100);
+      
+      document.getElementById('target-instance-count').textContent = optimalInstances;
+      document.getElementById('target-current-cpu').textContent = Math.min(currentCpu, 100) + '%';
+      
+      const log = document.getElementById('target-log');
+      if (log) {
+        log.innerHTML = '> Target: ' + target + '% CPU<br>> Current load: ' + load + ' req/min<br>' +
+                       '> Calculated optimal: ' + optimalInstances + ' instances<br>' +
+                       '> Projected CPU: ' + Math.min(currentCpu, 100) + '%';
+      }
+    };
+
+    window.step6Reset = function() {
+      document.getElementById('target-input').value = 50;
+      document.getElementById('load-input').value = 1000;
+      window.step6Recalculate();
+    };
+
+    // STEP 7: Scheduled Scaling
+    window.step7UpdateTime = function(val) {
+      const hour = val < 10 ? '0' + val : val;
+      document.getElementById('schedule-time').textContent = hour + ':00';
+      document.getElementById('result-time').textContent = hour + ':00';
+      document.getElementById('current-time-display').textContent = hour + ':00 AM';
+    };
+
+    window.step7UpdateCapacity = function(val) {
+      document.getElementById('schedule-capacity').textContent = val;
+      document.getElementById('result-capacity').textContent = val;
+    };
+
+    window.step7ToggleDay = function(day) {
+      const el = document.querySelector('[data-day="' + day + '"]');
+      if (el) {
+        const isActive = el.style.background === 'rgb(55, 65, 81)';
+        el.style.background = isActive ? '#FF9900' : '#374151';
+      }
+    };
+
+    window.step7Reset = function() {
+      document.getElementById('schedule-time').textContent = '09:00';
+      document.getElementById('schedule-capacity').textContent = '5';
+      document.getElementById('schedule-time').value = 9;
+      document.getElementById('schedule-capacity').value = 5;
+      document.querySelectorAll('.day-box').forEach((box, idx) => {
+        box.style.background = idx < 5 ? '#FF9900' : '#374151';
+      });
+    };
+
+    // STEP 9: Scaling Limits
+    window.step9Init = function() {
+      window.step9UpdateLimits();
+      window.step9UpdateDesired(6);
+    };
+
+    window.step9UpdateLimits = function() {
+      const min = parseInt(document.getElementById('min-cap').value);
+      const max = parseInt(document.getElementById('max-cap').value);
+      
+      document.getElementById('min-cap-display').textContent = min;
+      document.getElementById('max-cap-display').textContent = max;
+      
+      // Update visual zones
+      const totalRange = 12;
+      const minWidth = (min / totalRange) * 100;
+      const maxWidth = ((totalRange - max) / totalRange) * 100;
+      
+      document.getElementById('limit-zone-min').style.width = minWidth + '%';
+      document.getElementById('limit-zone-max').style.width = maxWidth + '%';
+      
+      window.step9UpdateDesired(document.getElementById('desired-cap').value);
+    };
+
+    window.step9UpdateDesired = function(val) {
+      const min = parseInt(document.getElementById('min-cap').value);
+      const max = parseInt(document.getElementById('max-cap').value);
+      let desired = parseInt(val);
+      
+      const alert = document.getElementById('step9-alert');
+      
+      if (desired < min) {
+        alert.innerHTML = '⚠️ Constraint applied: Desired capacity raised to minimum (' + min + ')';
+        alert.style.background = '#fef3c7';
+        alert.style.display = 'block';
+        desired = min;
+      } else if (desired > max) {
+        alert.innerHTML = '⚠️ Constraint applied: Desired capacity capped at maximum (' + max + ')';
+        alert.style.background = '#fef3c7';
+        alert.style.display = 'block';
+        desired = max;
+      } else {
+        alert.style.display = 'none';
+      }
+      
+      document.getElementById('desired-cap-display').textContent = desired;
+      document.getElementById('step9-current').textContent = desired;
+      
+      // Update visual marker
+      const totalRange = 12;
+      const position = (desired / totalRange) * 100;
+      document.getElementById('limit-zone-desired').style.left = position + '%';
+      
+      // Render servers
+      const grid = document.getElementById('step9-servers');
+      grid.innerHTML = '';
+      for (let i = 0; i < desired; i++) {
+        const server = document.createElement('div');
+        server.className = 'server-box';
+        server.textContent = '🖥️';
+        grid.appendChild(server);
+      }
+    };
+
+    window.step9Reset = function() {
+      document.getElementById('min-cap').value = 2;
+      document.getElementById('max-cap').value = 8;
+      document.getElementById('desired-cap').value = 6;
+      window.step9UpdateLimits();
+    };
+
+    // STEP 11: Health Checks
+    window.step11Init = function() {
+      const grid = document.getElementById('health-servers');
+      grid.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const server = document.createElement('div');
+        server.className = 'server-box active';
+        server.style.cursor = 'pointer';
+        server.textContent = '🖥️';
+        server.onclick = function() { window.step11ToggleHealth(this, i); };
+        server.dataset.healthy = 'true';
+        server.dataset.index = i;
+        grid.appendChild(server);
+      }
+      window.step11UpdateCounts();
+    };
+
+    window.step11ToggleHealth = function(el, index) {
+      const isHealthy = el.dataset.healthy === 'true';
+      
+      if (isHealthy) {
+        el.dataset.healthy = 'false';
+        el.style.background = '#dc2626';
+        el.style.opacity = '0.6';
+        window.step11Log('Instance ' + index + ' health check FAILED');
+        
+        // Simulate replacement after delay
+        setTimeout(() => {
+          el.style.background = '#ff9900';
+          el.style.animation = 'pulse 1s infinite';
+          window.step11Log('Replacing unhealthy instance ' + index + '...');
+          
+          setTimeout(() => {
+            el.style.background = '#232f3e';
+            el.style.opacity = '1';
+            el.style.animation = 'pulse 2s infinite';
+            el.dataset.healthy = 'true';
+            window.step11Log('New instance ' + index + ' is now healthy');
+            window.step11UpdateCounts();
+          }, 2000);
+        }, 1000);
+      }
+      
+      window.step11UpdateCounts();
+    };
+
+    window.step11UpdateCounts = function() {
+      const servers = document.querySelectorAll('#health-servers .server-box');
+      let healthy = 0, unhealthy = 0, replacing = 0;
+      
+      servers.forEach(s => {
+        if (s.style.animation && s.style.animation.includes('pulse') && s.style.background === 'rgb(255, 153, 0)') {
+          replacing++;
+        } else if (s.dataset.healthy === 'false') {
+          unhealthy++;
+        } else {
+          healthy++;
+        }
+      });
+      
+      document.getElementById('healthy-count').textContent = healthy;
+      document.getElementById('unhealthy-count').textContent = unhealthy;
+      document.getElementById('replacing-count').textContent = replacing;
+    };
+
+    window.step11Log = function(msg) {
+      const log = document.getElementById('health-log');
+      if (log) {
+        log.innerHTML = '> ' + msg + '<br>' + log.innerHTML.split('<br>').slice(0, 3).join('<br>');
+      }
+    };
+
+    window.step11Reset = function() {
+      window.step11Init();
+      document.getElementById('health-log').textContent = '> Monitoring 4 instances...';
+    };
+
+    // STEP 13: E-Commerce Scenario
+    let step13Time = 8;
+    let step13Capacity = 4;
+    
+    window.step13Init = function() {
+      step13Time = 8;
+      step13Capacity = 4;
+      document.getElementById('scenario-time').textContent = '08:00 AM';
+      document.getElementById('scenario-traffic').textContent = 'NORMAL';
+      document.getElementById('scenario-load-bar').style.width = '30%';
+      document.getElementById('scenario-load-bar').textContent = '30% Capacity';
+      document.getElementById('scenario-instance-count').textContent = '4';
+      document.getElementById('scenario-log').innerHTML = '> Ready for Black Friday simulation...<br>> Current capacity: 4 instances<br>> Scheduled scaling enabled: Will add 3 instances at 08:00';
+      window.step13RenderServers(4);
+    };
+
+    window.step13RenderServers = function(count) {
+      const grid = document.getElementById('scenario-servers');
+      grid.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const server = document.createElement('div');
+        server.className = 'server-box active';
+        server.textContent = '🖥️';
+        server.style.width = '50px';
+        server.style.height = '50px';
+        grid.appendChild(server);
+      }
+    };
+
+    window.step13UpdateConfig = function() {
+      const log = document.getElementById('scenario-log');
+      const sched = document.getElementById('sched-enabled').checked;
+      const dyn = document.getElementById('dynamic-enabled').checked;
+      log.innerHTML = '> Configuration updated:<br>> Scheduled scaling: ' + (sched ? 'ENABLED' : 'DISABLED') + '<br>> Dynamic scaling: ' + (dyn ? 'ENABLED' : 'DISABLED') + '<br>' + log.innerHTML;
+    };
+
+    window.step13SimulateHour = function() {
+      step13Time++;
+      if (step13Time > 20) step13Time = 8;
+      
+      const timeStr = step13Time < 10 ? '0' + step13Time + ':00' : step13Time + ':00';
+      const isAm = step13Time < 12;
+      document.getElementById('scenario-time').textContent = timeStr + ' ' + (isAm ? 'AM' : 'PM');
+      
+      // Traffic pattern
+      let trafficLevel = 'NORMAL';
+      let loadPercent = 30;
+      
+      if (step13Time === 9) { trafficLevel = 'SURGING'; loadPercent = 85; }
+      else if (step13Time === 10) { trafficLevel = 'PEAK'; loadPercent = 95; }
+      else if (step13Time >= 11 && step13Time <= 14) { trafficLevel = 'HIGH'; loadPercent = 75; }
+      else if (step13Time === 8) { trafficLevel = 'RAMPING UP'; loadPercent = 45; }
+      
+      document.getElementById('scenario-traffic').textContent = trafficLevel;
+      
+      // Calculate capacity changes
+      const schedEnabled = document.getElementById('sched-enabled').checked;
+      const dynEnabled = document.getElementById('dynamic-enabled').checked;
+      const log = document.getElementById('scenario-log');
+      
+      if (step13Time === 9 && schedEnabled) {
+        step13Capacity = 7;
+        log.innerHTML = '> 09:00 AM: Scheduled action triggered<br>> Added 3 instances for sale start<br>> Capacity: 4 → 7<br>' + log.innerHTML;
+      } else if (loadPercent > 70 && dynEnabled && step13Capacity < 10) {
+        step13Capacity += 2;
+        log.innerHTML = '> ALARM: High CPU detected (' + loadPercent + '%)<br>> Dynamic scaling: Added 2 instances<br>> New capacity: ' + step13Capacity + '<br>' + log.innerHTML;
+      } else if (loadPercent < 40 && step13Capacity > 4) {
+        step13Capacity -= 1;
+        log.innerHTML = '> Load decreased. Removing excess capacity.<br>> New capacity: ' + step13Capacity + '<br>' + log.innerHTML;
+      }
+      
+      document.getElementById('scenario-instance-count').textContent = step13Capacity;
+      document.getElementById('scenario-load-bar').style.width = Math.min((loadPercent * step13Capacity / 4), 100) + '%';
+      document.getElementById('scenario-load-bar').textContent = trafficLevel;
+      window.step13RenderServers(Math.min(step13Capacity, 8)); // Visual limit
+    };
+
+    window.step13SimulateFull = function() {
+      window.step13Init();
+      let hours = 0;
+      const interval = setInterval(() => {
+        window.step13SimulateHour();
+        hours++;
+        if (hours >= 12) clearInterval(interval);
+      }, 800);
+      window.stepIntervals.push(interval);
+    };
+
+    window.step13Reset = function() {
+      window.step13Init();
+    };
+
+    // Initialize first step
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('step-1').classList.add('active');
+    });
+  </script>
+</body>
+</html>

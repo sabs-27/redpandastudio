@@ -4,8 +4,9 @@
 <head>
     <!-- IF YOU SEE THIS, THIS FILE IS LIVE -->
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://api.gradstudio.org https://accounts.google.com https://www.googleapis.com; frame-src https://api.gradstudio.org https://accounts.google.com; frame-ancestors 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>Cloud Service Catalog - v2.0</title>
+    <title>GradStudio</title>
     <!-- DEPLOY_VERSION_TEST -->
     <!-- Fonts: Inter for Body, Plus Jakarta Sans for Headings -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,9 +19,10 @@
         rel="stylesheet">
 
     <!-- FontAwesome for Brand Icons & Services -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Lucide Icons for UI controls -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <!-- Lucide Icons for UI controls - deferred to not block parsing -->
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js" integrity="sha384-tTkFttkBclaU1cloKwOi9xk3pbao3VZxTjLNBt8iFABWDBQibbAbWpVmO28zMuxq" crossorigin="anonymous" defer></script>
     <style>
         /* * GLOBAL RESET & VARIABLES */
         :root {
@@ -729,6 +731,18 @@
             outline: none !important;
         }
 
+        /* Line break visibility by screen size */
+        .mobile-br { display: none; }
+        .desktop-br { display: inline; }
+        .mobile-text { display: none; }
+        .desktop-text { display: inline; }
+        @media (max-width: 900px) {
+            .mobile-br { display: inline !important; }
+            .desktop-br { display: none !important; }
+            .mobile-text { display: inline !important; }
+            .desktop-text { display: none !important; }
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -752,7 +766,8 @@
         (max-height: 600px) {
             body {
                 height: auto;
-                overflow-y: auto;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
                 min-height: 100vh;
             }
         }
@@ -807,12 +822,18 @@
             padding: 12px 12px 12px 14px !important;
             margin-bottom: 2px !important;
             border-left: 4px solid transparent !important;
+            margin-left: 0 !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            overflow: hidden !important;
         }
 
         /* Selected Item - subtle blue bg with thin left accent strip */
         .chapter-item.selected {
             background: rgba(99, 132, 255, 0.10) !important;
             border-left: 4px solid #6b8aff !important;
+            margin-left: 0 !important;
+            box-sizing: border-box !important;
         }
 
         /* Index Badge - clean inline number, no box */
@@ -833,6 +854,8 @@
         .chapter-item.selected .chapter-badge {
             color: rgba(255, 255, 255, 0.85) !important;
             font-weight: 500 !important;
+            background: transparent !important;
+            background-color: transparent !important;
         }
 
         /* Chapter Title - readable, not heavy */
@@ -928,6 +951,7 @@
 
         .sidebar-scroll-content {
             overflow-y: auto;
+            overflow-x: hidden;
             flex-grow: 1;
             padding-right: 0;
             background: transparent !important;
@@ -998,6 +1022,7 @@
             /* Subtle border */
             border-radius: var(--radius-md);
             padding: 8px 12px;
+            margin-bottom: 12px;
             width: 100%;
             max-width: 100%;
             box-sizing: border-box;
@@ -1120,8 +1145,9 @@
         }
 
         .sidebar-expand-btn {
-            width: calc(100% - 12px);
-            margin: 6px 6px 0;
+            width: 100%;
+            margin: 6px 0 0;
+            box-sizing: border-box;
             background: rgba(255, 255, 255, 0.06);
             border: 1px dashed rgba(255, 255, 255, 0.15);
             color: rgba(255, 255, 255, 0.75);
@@ -1462,9 +1488,9 @@
         }
 
         .header-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
+          display: flex;
+          align-items: center;
+          gap: 0px;
             flex: 1;
         }
 
@@ -1474,7 +1500,7 @@
             color: #ffffff;
             font-size: 20px;
             cursor: pointer;
-            padding: 8px;
+            padding: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1801,9 +1827,10 @@
 
         /* Course view - no padding top, starts right below header */
         body.is-course-view .main-content {
-            padding-top: 0;
-            height: calc(100vh - 62px);
-            margin-top: 62px;
+            padding-top: 62px;
+            height: 100vh;
+            margin-top: 0;
+            box-sizing: border-box;
         }
 
         .view-section {
@@ -2388,6 +2415,10 @@
             display: none !important;
         }
 
+        .auth-modal .auth-btn.auth-google {
+            display: flex !important;
+        }
+
         .auth-modal-overlay {
             position: fixed;
             inset: 0;
@@ -2512,22 +2543,21 @@
         }
 
         .auth-google {
-            /* Inherits auth-btn */
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
             width: 100%;
-            /* Match Login Button Width */
+            padding: 10px 12px;
+            font-size: 14px;
             background: #ffffff !important;
-            /* Override auth-btn gradient */
             color: #111827 !important;
             border: 1px solid #d1d5db !important;
             border-radius: 8px !important;
-            /* Match Login Button Radius */
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
             font-weight: 600 !important;
             text-shadow: none !important;
+            cursor: pointer;
         }
 
         .auth-google:hover {
@@ -3285,6 +3315,8 @@
             border-left-color: #6b8aff !important;
             border-left-width: 4px;
             height: 44px;
+            margin-left: 0 !important;
+            box-sizing: border-box !important;
         }
 
         .chapter-badge {
@@ -3292,7 +3324,8 @@
             width: auto;
             height: auto;
             border-radius: 0;
-            background: transparent;
+            background: transparent !important;
+            background-color: transparent !important;
             color: rgba(255, 255, 255, 0.32);
             /* Muted for inactive items */
             display: inline-block;
@@ -3305,7 +3338,8 @@
         }
 
         .chapter-item.selected .chapter-badge {
-            background: transparent;
+            background: transparent !important;
+            background-color: transparent !important;
             color: rgba(255, 255, 255, 0.85);
             font-weight: 500;
         }
@@ -3819,7 +3853,7 @@
             /* Simulation background */
         }
 
-        /* Canvas Top Bar */
+        /* Canvas Top Bar - hidden on mobile, only desktop */
         .canvas-top-bar {
             display: none;
             /* Hidden by default */
@@ -3842,6 +3876,37 @@
 
         body.canvas-mode .canvas-top-bar {
             display: flex;
+        }
+
+        /* Floating exit button for mobile fullscreen */
+        .canvas-floating-exit {
+            display: none;
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 10002;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Only show floating exit on mobile */
+        @media (min-width: 901px) {
+            body.canvas-mode .canvas-floating-exit {
+                display: none !important;
+            }
         }
 
         .canvas-left,
@@ -3941,21 +4006,22 @@
         }
 
         .bookmark-toast {
-            position: absolute;
-            bottom: calc(100% + 8px);
+            position: fixed;
+            top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.9);
-            color: #ffffff;
-            padding: 6px 10px;
+            background: #f59e0b;
+            color: #000000;
+            padding: 10px 20px;
             border-radius: 8px;
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 14px;
+            font-weight: 700;
             white-space: nowrap;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.2s ease;
-            z-index: 5;
+            transition: opacity 0.25s ease;
+            z-index: 99999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
 
         .bookmark-toast.show {
@@ -3970,9 +4036,9 @@
         /* Remove Layout Padding to Expand Elevation */
         body.is-course-view .course-container {
             padding-bottom: 0 !important;
-            height: calc(100vh - 62px - 72px) !important;
-            /* Account for header (62px) and course-header (72px) */
-            max-height: calc(100vh - 62px - 72px) !important;
+            height: calc(100vh - 62px) !important;
+            /* Account for header (62px) only - course-header is hidden */
+            max-height: calc(100vh - 62px) !important;
             overflow: hidden !important;
             /* Prevent scrolling */
             display: flex !important;
@@ -4639,52 +4705,120 @@
             min-height: 0 !important;
         }
 
-        /* Bookmarks sidebar - white background with vibrant gradient */
+        /* Bookmarks sidebar - matches Azure/other course sidebars exactly */
         #chapter-sidebar-my-learnings {
-            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 25%, #e0f2fe 50%, #bae6fd 75%, #7dd3fc 100%) !important;
-            color: #1e293b !important;
+            background: #0d1117 !important;
+            color: rgba(255, 255, 255, 0.55) !important;
         }
 
-        /* Ensure all text is visible in bookmarks sidebar */
         #chapter-sidebar-my-learnings .chapter-section-header-text {
-            color: #1e293b !important;
+            color: rgba(255, 255, 255, 0.9) !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-section-header-text i {
-            color: #1e293b !important;
+            color: rgba(255, 255, 255, 0.9) !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-title {
-            color: #1e293b !important;
+            color: rgba(255, 255, 255, 0.55) !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-badge {
-            background: rgba(255, 255, 255, 0.8) !important;
-            color: #1e293b !important;
-            border: 1px solid rgba(30, 41, 59, 0.2) !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            color: rgba(255, 255, 255, 0.32) !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-item {
-            color: #1e293b !important;
+            color: rgba(255, 255, 255, 0.55) !important;
+        }
+
+        .unbookmark-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, background 0.15s;
+            flex-shrink: 0;
+        }
+        .unbookmark-btn:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .unbookmark-btn:active {
+            color: #dc2626;
+            background: rgba(239, 68, 68, 0.2);
         }
 
         #chapter-sidebar-my-learnings .chapter-item.selected {
-            background: rgba(255, 255, 255, 0.6) !important;
-            color: #0f172a !important;
+            background: rgba(99, 132, 255, 0.10) !important;
+            border-left: 4px solid #6b8aff !important;
+            color: #ffffff !important;
+        }
+
+        #chapter-sidebar-my-learnings .chapter-item.selected .chapter-badge {
+            background: transparent !important;
+            background-color: transparent !important;
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500 !important;
+        }
+
+        #chapter-sidebar-my-learnings .chapter-item.selected .chapter-title {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500 !important;
+        }
+
+        #chapter-sidebar-my-learnings .chapter-search-wrapper {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding: 0 18px !important;
+            margin: 0 0 12px 0 !important;
+            position: relative !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-search {
-            background: rgba(255, 255, 255, 0.9) !important;
-            color: #1e293b !important;
-            border-color: rgba(30, 41, 59, 0.2) !important;
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 42px !important;
+            padding: 0 14px 0 36px !important;
+            margin: 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 6px !important;
+            background: rgba(0, 0, 0, 0.10) !important;
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 14px !important;
+            font-family: system-ui, -apple-system, 'Segoe UI', Inter, Roboto, Arial, sans-serif !important;
+            box-sizing: border-box !important;
+            transition: border-color 0.2s, box-shadow 0.2s !important;
+        }
+
+        #chapter-sidebar-my-learnings .chapter-search:focus {
+            border-color: rgba(91, 92, 255, 0.55) !important;
+            box-shadow: 0 0 0 3px rgba(91, 92, 255, 0.18) !important;
+            outline: none !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-search::placeholder {
-            color: #64748b !important;
+            color: rgba(255, 255, 255, 0.3) !important;
         }
 
         #chapter-sidebar-my-learnings .chapter-search-icon {
-            color: #64748b !important;
+            position: absolute !important;
+            left: 28px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            color: rgba(255, 255, 255, 0.3) !important;
+            pointer-events: none !important;
+            width: 16px !important;
+            height: 16px !important;
         }
 
         /* Viewer pane fills remaining space */
@@ -5435,8 +5569,8 @@
         .main-footer {
             background: #000000;
             border-top: 1px solid #333333;
-            padding: 80px 40px 30px;
-            margin-top: 60px;
+            padding: 20px 40px;
+            margin-top: 0;
         }
 
         .footer-content {
@@ -5706,27 +5840,24 @@
                 opacity: 1 !important;
             }
 
-            /* Mobile Header */
+            /* Mobile Header — base (overridden in final fix block) */
             .mobile-header {
                 position: fixed;
                 top: 0;
                 left: 0;
                 right: 0;
-                height: 64px;
-                background: #ffffff;
+                height: 54px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding: 0 14px;
+                padding: 0 16px;
                 z-index: 9998;
-                border-bottom: 1px solid #e5e7eb;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
             }
 
             .mobile-header-left {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: 0px;
             }
 
             /* Mobile Hamburger Button */
@@ -5735,8 +5866,8 @@
                 align-items: center;
                 justify-content: center;
                 position: static;
-                width: 40px;
-                height: 40px;
+                width: 32px;
+                height: 32px;
                 background: transparent;
                 border: none;
                 border-radius: 8px;
@@ -5754,23 +5885,19 @@
             .mobile-hamburger svg {
                 width: 20px;
                 height: 20px;
-                color: #0f172a;
             }
 
             /* Mobile Brand */
             .mobile-brand {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 0px;
             }
 
             .brand-icon {
                 width: 36px !important;
                 height: 36px !important;
                 border-radius: 10px !important;
-                background: linear-gradient(135deg, #f59e0b, #f97316) !important;
-                color: #ffffff !important;
-                font-weight: 800 !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
@@ -5791,14 +5918,14 @@
             .mobile-brand {
                 display: flex !important;
                 align-items: center !important;
-                gap: 10px !important;
+                gap: 0px !important;
                 visibility: visible !important;
             }
 
             .mobile-header-left {
                 display: flex !important;
                 align-items: center !important;
-                gap: 12px !important;
+                gap: 0px !important;
                 visibility: visible !important;
             }
 
@@ -5809,10 +5936,6 @@
                 opacity: 1 !important;
                 width: 36px !important;
                 height: 36px !important;
-                background: linear-gradient(135deg, #f59e0b, #f97316) !important;
-                color: #ffffff !important;
-                font-weight: 800 !important;
-                font-size: 14px !important;
                 border-radius: 10px !important;
                 align-items: center !important;
                 justify-content: center !important;
@@ -5831,12 +5954,10 @@
                 font-weight: 800;
                 font-size: 15px;
                 line-height: 1;
-                color: #0f172a;
             }
 
             .brand-caption {
                 font-size: 11px;
-                color: #64748b;
                 line-height: 1;
             }
 
@@ -5850,12 +5971,11 @@
             .sidebar {
                 transform: translateX(-100%);
                 position: fixed;
-                top: 62px;
-                /* Start below new header */
+                top: 54px;
+                /* Start below mobile header (54px) */
                 left: 0;
-                height: calc(100vh - 62px);
-                /* Adjust height for new header */
-                max-height: calc(100vh - 62px);
+                height: calc(100vh - 54px);
+                max-height: calc(100vh - 54px);
                 z-index: 1000;
                 /* Higher than overlay (998) so sidebar is clickable */
                 width: 280px;
@@ -6007,66 +6127,29 @@
                 display: none !important;
             }
 
-            /* Page Layouts - Mobile Hero Section */
+            /* Page Layouts - Mobile Hero Section — REMOVED, handled in final fix block */
             .hero-section {
-                flex-direction: column;
-                min-height: auto;
-                padding-top: 0;
-                padding: 0 20px 20px;
-                margin-bottom: 16px;
-                margin-top: 0;
+                /* handled in final fix block */
             }
 
             .hero-content {
-                width: 100%;
-                padding: 20px 20px 12px;
-                padding-top: calc(62px + 20px);
-                /* 62px for header height + 20px original padding */
-                align-items: flex-start;
-                text-align: left;
-                max-width: 100%;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
+                /* handled in final fix block */
             }
 
             .hero-kicker {
-                font-size: 34px;
-                line-height: 1.1;
-                margin-bottom: 12px;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
+                /* handled in final fix block */
             }
 
             .hero-headline {
-                font-size: 15px;
-                line-height: 1.5;
-                max-width: 100%;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
+                /* handled in final fix block */
             }
 
             .hero-image-wrapper {
-                position: relative;
-                width: 100%;
-                height: 260px;
-                margin-top: 0;
-                top: auto;
-                left: auto;
-                right: auto;
-                bottom: auto;
+                /* handled in final fix block */
             }
 
             .hero-bg-img {
-                object-fit: contain;
-                object-position: center bottom;
+                /* handled in final fix block */
             }
 
             .promo-container {
@@ -6084,48 +6167,32 @@
             }
 
             .carousel-wrapper {
-                padding-left: 0;
-                width: 100%;
-                overflow: hidden;
+                /* handled in final fix block */
             }
 
             .carousel-header-text {
-                margin-left: 20px;
-                font-size: 20px;
+                /* handled in final fix block */
             }
 
-            /* REDUCE CARD SIZE FOR MOBILE - SHOW 3 CARDS WITH 3RD PARTIALLY VISIBLE */
+            /* CARD SIZE — handled in final fix block */
             .subject-card {
-                flex: 0 0 150px !important;
-                height: 200px !important;
-                padding: 16px !important;
+                /* handled in final fix block */
             }
 
             .subject-icon {
-                width: 28px !important;
-                height: 28px !important;
-                font-size: 14px !important;
-                margin-bottom: 8px !important;
+                /* handled in final fix block */
             }
 
             .subject-title {
-                font-size: 16px !important;
-                margin-bottom: 6px !important;
+                /* handled in final fix block */
             }
 
             .subject-desc {
-                font-size: 11px !important;
-                line-height: 1.4 !important;
-                margin-bottom: 10px !important;
-                -webkit-line-clamp: 3 !important;
+                /* handled in final fix block */
             }
 
             .subject-start-btn {
-                padding: 6px 10px !important;
-                font-size: 11px !important;
-                height: 28px !important;
-                min-height: 28px !important;
-                max-height: 28px !important;
+                /* handled in final fix block */
             }
 
             /* Course header - compact on mobile */
@@ -6441,9 +6508,9 @@
             /* Viewer screen - ZOOMED OUT view for mobile (like desktop) */
             body.is-topic-view .viewer-screen {
                 width: 100% !important;
-                height: 50vh !important;
-                max-height: 50vh !important;
-                min-height: 50vh !important;
+                height: calc(100vh - 220px) !important;
+                max-height: calc(100vh - 220px) !important;
+                min-height: 0 !important;
                 position: relative !important;
                 overflow: hidden !important;
                 flex: none !important;
@@ -6541,176 +6608,15 @@
             }
         }
 
-        /* SURGICAL PATCH PROMPT — FIX BROKEN MOBILE HERO */
+        /* SURGICAL PATCH — REMOVED, handled in final fix block */
         @media (max-width: 768px) {
-
-            /* PHASE 1 — HERO STRUCTURE FIX */
-            .hero-section {
-                min-height: auto;
-                flex-direction: column;
-                padding-top: 24px;
-                padding: 24px 20px 20px;
-                padding-bottom: 20px;
-                margin-bottom: 16px;
-            }
-
-            .hero-content {
-                width: 100%;
-                padding: 20px 20px 12px;
-                padding-bottom: 12px;
-                align-items: flex-start;
-                text-align: left;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-            }
-
-            /* PHASE 2 — TYPOGRAPHY CONTROL */
-            .hero-kicker {
-                font-size: 34px;
-                line-height: 1.1;
-                letter-spacing: -0.01em;
-                margin-bottom: 12px;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-            }
-
-            .hero-headline {
-                font-size: 15px;
-                line-height: 1.5;
-                max-width: 100%;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-            }
-
-            /* PHASE 3 — IMAGE BEHAVIOR FIX */
-            .hero-image-wrapper {
-                position: relative;
-                height: 260px;
-                top: auto;
-                left: auto;
-                right: auto;
-                bottom: auto;
-            }
-
-            .hero-bg-img {
-                object-fit: contain;
-                object-position: center bottom;
-            }
-
-            /* PHASE 4 — CAROUSEL SAFETY FIX */
-            .carousel-wrapper {
-                position: relative;
-                bottom: 0;
-                padding: 16px;
-                margin-top: 12px;
-            }
-
-            /* PHASE 5 — FINAL SANITY FIXES */
-            .hero-kicker,
-            .hero-headline {
-                white-space: normal;
-                word-break: normal;
-            }
+            /* All hero rules moved to final fix block */
         }
 
         /* MOBILE HERO OVERRIDES - MUST BE LAST TO OVERRIDE DESKTOP ABSOLUTE POSITIONING */
         @media (max-width: 900px) {
 
-            /* HERO SECTION: Allow overlay layout */
-            .hero-section {
-                position: relative !important;
-                display: flex !important;
-                min-height: 380px !important;
-                padding-bottom: 0 !important;
-                overflow: hidden !important;
-            }
-
-            /* TEXT OVERLAY ON LEFT - REDUCED SIZE */
-            .hero-content {
-                position: relative !important;
-                z-index: 10 !important;
-                width: 55% !important;
-                max-width: 55% !important;
-                padding: 18px 20px 20px !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: center !important;
-                align-items: flex-start !important;
-                text-align: left !important;
-                background: linear-gradient(to right, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 80%, transparent 100%) !important;
-            }
-
-            .hero-kicker {
-                font-size: 24px !important;
-                line-height: 1.1 !important;
-                margin-bottom: 10px !important;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-            }
-
-            .hero-headline {
-                font-size: 13px !important;
-                line-height: 1.5 !important;
-                max-width: 100% !important;
-                text-align: left !important;
-                color: #ffffff !important;
-                /* Remove any fade/opacity effects on mobile */
-                opacity: 1 !important;
-                transition: none !important;
-                animation: none !important;
-            }
-
-            /* SPACE IMAGE - FULL COVERAGE */
-            .hero-image-wrapper {
-                position: absolute !important;
-                top: 45px !important;
-                right: 0 !important;
-                bottom: 0 !important;
-                left: 0 !important;
-                width: 100% !important;
-                height: calc(100% - 45px) !important;
-                z-index: 1 !important;
-                overflow: hidden !important;
-                background: transparent !important;
-                pointer-events: none !important;
-            }
-
-            .hero-bg-img {
-                width: 100% !important;
-                height: 100% !important;
-                object-fit: cover !important;
-                object-position: center top !important;
-                transform: none !important;
-            }
-
-            /* REMOVE OVERLAY CAROUSEL POSITIONING */
-            .carousel-wrapper {
-                position: relative !important;
-                bottom: unset !important;
-                margin-top: 2px !important;
-                padding: 0 16px !important;
-            }
-
-            /* PUSH CONTENT BELOW HERO */
-            .home-lower-section {
-                margin-top: 14px !important;
-                padding: 0 16px !important;
-            }
+            /* (hero/image/carousel rules removed — handled in final fix block below) */
 
             /* RECENTLY ADDED TOPICS - REDUCE SIZE AND FIX LAYOUT */
             .promo-container {
@@ -6787,9 +6693,6 @@
                 padding: 6px 12px !important;
                 font-size: 12px !important;
                 white-space: nowrap !important;
-                background: linear-gradient(135deg, #f59e0b, #f97316) !important;
-                color: #ffffff !important;
-                border: none !important;
                 border-radius: 999px !important;
             }
 
@@ -6886,8 +6789,8 @@
             }
 
             body.is-topic-view .viewer-screen {
-                height: 50vh !important;
-                max-height: 50vh !important;
+                height: calc(100vh - 220px) !important;
+                max-height: calc(100vh - 220px) !important;
                 overflow: hidden !important;
             }
 
@@ -6974,6 +6877,11 @@
            DESKTOP PROTECTION - ENSURE MOBILE HEADER CHANGES DON'T AFFECT DESKTOP
            ======================================== */
         @media (min-width: 901px) {
+
+            /* Hide mobile breadcrumb on desktop */
+            .mobile-topic-breadcrumb {
+                display: none !important;
+            }
 
             /* Restore desktop title row layout */
             body.is-topic-view .viewer-title-row {
@@ -7071,11 +6979,17 @@
             }
 
             body.canvas-mode .mobile-header,
+            body.canvas-mode .mobile-topic-breadcrumb,
             body.canvas-mode .viewer-title-row,
             body.canvas-mode .viewer-actions-row,
             body.canvas-mode .viewer-details,
-            body.canvas-mode .chapter-sidebar {
+            body.canvas-mode .chapter-sidebar,
+            body.canvas-mode .canvas-top-bar {
                 display: none !important;
+            }
+
+            body.canvas-mode .canvas-floating-exit {
+                display: flex !important;
             }
 
             body.canvas-mode .viewer-pane {
@@ -7091,11 +7005,10 @@
 
             body.canvas-mode .viewer-screen {
                 position: fixed !important;
-                top: 50px !important;
-                /* Below canvas top bar */
+                top: 0 !important;
                 left: 0 !important;
                 width: 100vw !important;
-                height: calc(100vh - 50px) !important;
+                height: 100vh !important;
                 max-height: none !important;
                 min-height: 0 !important;
                 z-index: 9998 !important;
@@ -7113,13 +7026,7 @@
             }
 
             body.canvas-mode .canvas-top-bar {
-                display: flex !important;
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
-                width: 100% !important;
-                height: 50px !important;
-                z-index: 10000 !important;
+                display: none !important;
             }
         }
 
@@ -7131,9 +7038,9 @@
             /* Normal view (not canvas) - more zoomed out in landscape */
             body.is-topic-view:not(.canvas-mode) .viewer-screen {
                 width: 100% !important;
-                height: 70vh !important;
-                max-height: 70vh !important;
-                min-height: 70vh !important;
+                height: 100vh !important;
+                max-height: 100vh !important;
+                min-height: 100vh !important;
                 position: relative !important;
                 overflow: hidden !important;
                 flex: none !important;
@@ -7159,6 +7066,19 @@
                 padding: 0 12px !important;
             }
 
+            body.is-topic-view .mobile-header {
+                display: none !important;
+            }
+
+            body.is-topic-view .mobile-bookmark-bar {
+                display: none !important;
+            }
+
+            body.is-topic-view:not(.canvas-mode) .viewer-iframe-wrapper {
+                top: 0 !important;
+                height: 100% !important;
+            }
+
             /* Sidebar in landscape */
             .sidebar {
                 top: 50px !important;
@@ -7167,14 +7087,18 @@
                 padding-bottom: 60px !important;
             }
 
-            /* Canvas mode in landscape - DESKTOP-LIKE VIEW */
+            /* Canvas mode in landscape - TRUE FULLSCREEN, no header */
             body.canvas-mode .canvas-top-bar {
-                height: 36px !important;
+                display: none !important;
+            }
+
+            body.canvas-mode .canvas-floating-exit {
+                display: flex !important;
             }
 
             body.canvas-mode .viewer-screen {
-                top: 36px !important;
-                height: calc(100vh - 36px) !important;
+                top: 0 !important;
+                height: 100vh !important;
                 width: 100vw !important;
                 overflow: hidden !important;
             }
@@ -7299,15 +7223,19 @@
            ======================================== */
         @media (max-width: 900px) and (orientation: portrait) {
             body.canvas-mode .canvas-top-bar {
-                height: 44px !important;
+                display: none !important;
+            }
+
+            body.canvas-mode .canvas-floating-exit {
+                display: flex !important;
             }
 
             body.canvas-mode .viewer-screen {
                 position: fixed !important;
-                top: 44px !important;
+                top: 0 !important;
                 left: 0 !important;
                 width: 100vw !important;
-                height: calc(100vh - 44px) !important;
+                height: 100vh !important;
                 z-index: 9998 !important;
             }
 
@@ -7454,11 +7382,11 @@
                 color: #fff !important;
             }
 
-            /* IFRAME - 55vh */
+            /* IFRAME - 70vh */
             body.is-topic-view .viewer-screen {
-                height: 55vh !important;
-                max-height: 55vh !important;
-                min-height: 55vh !important;
+                height: 70vh !important;
+                max-height: 70vh !important;
+                min-height: 70vh !important;
             }
 
             /* Layout order */
@@ -7561,7 +7489,7 @@
            SIDEBAR REDESIGN (matches reference)
            ======================================== */
         .sidebar-greeting {
-            padding: 20px 20px 16px;
+            padding: 20px 28px 16px;
             font-size: 18px;
             font-weight: 700;
             color: #ffffff;
@@ -7578,7 +7506,7 @@
 
         /* Category headers - flat, no bg */
         .sidebar-header {
-            padding: 16px 20px 8px !important;
+            padding: 16px 28px 8px !important;
             margin: 0 !important;
             font-size: 12px !important;
             font-weight: 600 !important;
@@ -7641,7 +7569,9 @@
 
         /* Expand button - dashed border style */
         .sidebar-expand-btn {
-            margin: 4px 16px 8px !important;
+            margin: 4px 8px 8px !important;
+            width: calc(100% - 16px) !important;
+            box-sizing: border-box !important;
             border-radius: 8px !important;
         }
 
@@ -7857,6 +7787,1131 @@
             font-size: 14px;
             color: rgba(255, 255, 255, 0.45) !important;
         }
+
+        /* ========================================
+           MOBILE & TABLET FIX — Feb 2026
+           ======================================== */
+
+        /* --- Bottom Nav Bar (mobile only, hidden by default) --- */
+        .mobile-bottom-nav {
+            display: none;
+        }
+
+        /* --- MOBILE (max-width: 900px) --- */
+        @media screen and (max-width: 900px) {
+
+            /* Hide dark main-header on mobile */
+            .main-header {
+                display: none !important;
+            }
+
+            /* ===== MOBILE HEADER ===== */
+            .mobile-header {
+                background: #000000 !important;
+                border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+                padding: 0 16px !important;
+                height: 54px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 1000 !important;
+            }
+
+            .mobile-header-left {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0px !important;
+            }
+
+            .mobile-hamburger {
+                color: #fff !important;
+                background: none !important;
+                border: none !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            .mobile-hamburger i,
+            .mobile-hamburger svg {
+                width: 24px !important;
+                height: 24px !important;
+            }
+
+            .mobile-brand {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0px !important;
+            }
+
+            .brand-icon {
+                background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+                color: #fff !important;
+                width: 34px !important;
+                height: 34px !important;
+                border-radius: 10px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 16px !important;
+                flex-shrink: 0 !important;
+            }
+
+            .brand-title {
+                color: #ffffff !important;
+                font-size: 18px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.3px !important;
+                line-height: 1 !important;
+            }
+
+            .brand-caption {
+                display: none !important;
+            }
+
+            .mobile-header-right {
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            .mobile-signin-btn {
+                background: transparent !important;
+                color: #fff !important;
+                border: 1.5px solid rgba(255,255,255,0.25) !important;
+                padding: 7px 20px !important;
+                border-radius: 8px !important;
+                font-size: 14px !important;
+                font-weight: 600 !important;
+                cursor: pointer !important;
+                white-space: nowrap !important;
+            }
+
+            /* ===== ROOT LAYOUT — kill all left margins/offsets ===== */
+            .root-container {
+                flex-direction: column !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: hidden !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-top: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                flex-grow: 1 !important;
+                overflow-x: hidden !important;
+                overflow-y: visible !important;
+                height: auto !important;
+            }
+
+            .view-section {
+                overflow-x: hidden !important;
+                overflow-y: visible !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+
+            .root-container {
+                height: auto !important;
+                min-height: 100vh !important;
+                overflow-y: visible !important;
+            }
+
+            /* ===== HERO SECTION ===== */
+            .hero-section {
+                position: relative !important;
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                flex-direction: unset !important;
+                background: #000000 !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            /* Image wrapper: full-width, fills viewport minus header+navbar */
+            .hero-image-wrapper {
+                position: relative !important;
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                top: auto !important;
+                left: auto !important;
+                right: auto !important;
+                bottom: auto !important;
+                overflow: hidden !important;
+                pointer-events: auto !important;
+                z-index: 1 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                float: none !important;
+                transform: none !important;
+                background: none !important;
+            }
+
+            .hero-bg-img {
+                display: block !important;
+                position: relative !important;
+                width: 100% !important;
+                height: auto !important;
+                object-fit: contain !important;
+                content: url('https://raw.githubusercontent.com/sabs-27/images/main/space7.png') !important;
+            }
+
+            .hero-bottom-transition {
+                display: block !important;
+                position: absolute !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: 200px !important;
+                background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.8) 75%, #000000 100%) !important;
+                z-index: 2 !important;
+                pointer-events: none !important;
+            }
+
+            /* Text overlay: absolute, 20% below top of screen */
+            .hero-content {
+                position: absolute !important;
+                top: 10vh !important;
+                bottom: auto !important;
+                left: 0 !important;
+                right: 0 !important;
+                z-index: 10 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 24px !important;
+                margin: 0 !important;
+                box-sizing: border-box !important;
+                background: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                border-radius: 0 !important;
+                border: none !important;
+                float: none !important;
+                transform: none !important;
+            }
+
+            .hero-kicker {
+                font-size: 28px !important;
+                font-weight: 900 !important;
+                color: #ffffff !important;
+                margin: 0 0 10px 0 !important;
+                letter-spacing: 1.5px !important;
+                text-transform: uppercase !important;
+                line-height: 1.1 !important;
+            }
+
+            .hero-headline {
+                font-size: 13px !important;
+                line-height: 1.7 !important;
+                color: rgba(255,255,255,0.8) !important;
+                margin: 0 !important;
+                max-width: 55% !important;
+                font-weight: 400 !important;
+                text-align: left !important;
+            }
+
+            /* ===== CAROUSEL WRAPPER — overlaps bottom of hero image ===== */
+            .carousel-wrapper {
+                position: relative !important;
+                bottom: auto !important;
+                left: auto !important;
+                right: auto !important;
+                width: 100% !important;
+                padding: 0 20px !important;
+                box-sizing: border-box !important;
+                overflow: visible !important;
+                z-index: 20 !important;
+                margin-top: calc(-50px - 32vh) !important;
+                background: transparent !important;
+                display: block !important;
+                float: none !important;
+                transform: none !important;
+            }
+
+            /* "Free Interactive Demos" styled as a button/badge, pulled up below hero text */
+            .carousel-header-text {
+                position: relative !important;
+                z-index: 25 !important;
+                display: inline-block !important;
+                font-size: 14px !important;
+                font-weight: 700 !important;
+                color: #f97316 !important;
+                margin: 0 0 16px 0 !important;
+                padding: 10px 24px !important;
+                background: rgba(11,11,26,0.8) !important;
+                border: 1.5px solid #f97316 !important;
+                border-radius: 14px !important;
+                width: fit-content !important;
+                cursor: pointer !important;
+                letter-spacing: 0.3px !important;
+                backdrop-filter: blur(10px) !important;
+                -webkit-backdrop-filter: blur(10px) !important;
+            }
+
+            /* ===== CAROUSEL: horizontal swipe, 2 cards visible ===== */
+            .carousel-container {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                gap: 12px !important;
+                padding: 0 0 20px 0 !important;
+                scroll-snap-type: x mandatory !important;
+                -webkit-overflow-scrolling: touch !important;
+                scrollbar-width: none !important;
+                position: relative !important;
+            }
+
+            .carousel-container::-webkit-scrollbar {
+                display: none !important;
+            }
+
+            .carousel-nav-btn {
+                display: flex !important;
+                position: absolute !important;
+                top: 50% !important;
+                transform: translateY(-50%) !important;
+                width: 32px !important;
+                height: 32px !important;
+                border-radius: 50% !important;
+                background: rgba(11,11,26,0.85) !important;
+                border: 1px solid rgba(255,255,255,0.15) !important;
+                color: #fff !important;
+                align-items: center !important;
+                justify-content: center !important;
+                z-index: 30 !important;
+                cursor: pointer !important;
+                backdrop-filter: blur(8px) !important;
+            }
+
+            .carousel-nav-btn.nav-prev {
+                left: -4px !important;
+            }
+
+            .carousel-nav-btn.nav-next {
+                right: -4px !important;
+            }
+
+            /* Cards: exactly 2 visible at a time */
+            .subject-card {
+                flex: 0 0 46% !important;
+                width: 46% !important;
+                min-width: 46% !important;
+                max-width: 46% !important;
+                height: auto !important;
+                min-height: 160px !important;
+                padding: 14px !important;
+                border-radius: 14px !important;
+                background: rgba(20,15,40,0.75) !important;
+                border: 1px solid rgba(139,92,246,0.25) !important;
+                backdrop-filter: blur(16px) !important;
+                -webkit-backdrop-filter: blur(16px) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+                scroll-snap-align: start !important;
+                box-sizing: border-box !important;
+                margin: 0 !important;
+            }
+
+            .subject-icon {
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 15px !important;
+                margin-bottom: 8px !important;
+                border-radius: 8px !important;
+            }
+
+            .subject-title {
+                font-size: 14px !important;
+                font-weight: 700 !important;
+                margin-bottom: 4px !important;
+                color: #f59e0b !important;
+            }
+
+            .subject-desc {
+                font-size: 11px !important;
+                -webkit-line-clamp: 3 !important;
+                line-height: 1.45 !important;
+                margin-bottom: 10px !important;
+                color: rgba(255,255,255,0.55) !important;
+            }
+
+            .subject-start-btn {
+                padding: 7px 12px !important;
+                font-size: 11px !important;
+                height: auto !important;
+                min-height: auto !important;
+                max-height: none !important;
+                border-radius: 8px !important;
+                width: fit-content !important;
+                background: transparent !important;
+                border: 1px solid rgba(139,92,246,0.3) !important;
+                color: #a78bfa !important;
+            }
+
+            /* ===== PROMO / LOWER SECTION ===== */
+            .home-lower-section {
+                padding: 20px !important;
+                overflow-x: hidden !important;
+                background: #000000 !important;
+            }
+
+            .promo-container {
+                flex-direction: column !important;
+                gap: 16px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .slider-wrapper-column {
+                width: 100% !important;
+            }
+
+            .slider-box {
+                flex: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 220px !important;
+                border-radius: 16px !important;
+            }
+
+            .slider-glass-badge {
+                font-size: 11px !important;
+                padding: 8px 16px !important;
+            }
+
+            .lower-content-grid {
+                padding: 0 !important;
+            }
+
+            .recent-topics-column,
+            .info-cards-column {
+                background: rgba(255,255,255,0.04) !important;
+                border-radius: 16px !important;
+                padding: 16px !important;
+            }
+
+            /* ===== FOOTER: show on mobile ===== */
+            .main-footer {
+                display: block !important;
+                padding: 8px 16px !important;
+                margin-top: 0 !important;
+            }
+            .main-footer .footer-bar {
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 6px !important;
+                padding-bottom: 70px !important;
+            }
+            .main-footer .footer-bar-left {
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                gap: 4px 8px !important;
+                font-size: 12px !important;
+            }
+            .main-footer .footer-bar-right {
+                text-align: center !important;
+                font-size: 11px !important;
+            }
+
+            /* ===== BOTTOM NAV BAR ===== */
+            .mobile-bottom-nav {
+                display: flex !important;
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: 64px !important;
+                background: #000000 !important;
+                border-top: 1px solid rgba(255,255,255,0.08) !important;
+                z-index: 9999 !important;
+                justify-content: space-around !important;
+                align-items: center !important;
+                padding: 0 !important;
+                padding-bottom: env(safe-area-inset-bottom) !important;
+            }
+
+            .bottom-nav-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 4px !important;
+                flex: 1 !important;
+                height: 100% !important;
+                background: none !important;
+                border: none !important;
+                color: rgba(255,255,255,0.4) !important;
+                font-size: 11px !important;
+                font-weight: 500 !important;
+                cursor: pointer !important;
+                text-decoration: none !important;
+                -webkit-tap-highlight-color: transparent !important;
+                position: relative !important;
+            }
+
+            .bottom-nav-item svg,
+            .bottom-nav-item i {
+                width: 22px !important;
+                height: 22px !important;
+                stroke-width: 1.5 !important;
+            }
+
+            .bottom-nav-item.active {
+                color: #a78bfa !important;
+            }
+
+            .bottom-nav-item.active::after {
+                display: none !important;
+            }
+
+            /* Home view */
+            #view-home {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-bottom: 74px !important;
+                overflow-x: hidden !important;
+                background: #000000 !important;
+            }
+
+            /* ===== READER / TOPIC VIEW ===== */
+              .viewer-dark-header {
+                  padding: 8px 12px !important;
+                  min-height: 40px !important;
+                  gap: 6px !important;
+              }
+
+              /* Hide dark header bar in mobile landscape — max screen for simulation */
+              @media (orientation: landscape) {
+                  .viewer-dark-header {
+                      display: none !important;
+                  }
+                  .viewer-iframe-wrapper {
+                      top: 0 !important;
+                      height: 100% !important;
+                  }
+              }
+
+
+
+              .viewer-header-title {
+                font-size: 13px !important;
+                padding: 0 6px !important;
+                min-width: 0 !important;
+            }
+
+            .viewer-ghost-btn {
+                padding: 6px 10px !important;
+                font-size: 11px !important;
+                gap: 4px !important;
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+
+            .viewer-ghost-btn span {
+                font-size: 11px !important;
+            }
+
+            .viewer-ghost-btn i,
+            .viewer-ghost-btn svg {
+                width: 14px !important;
+                height: 14px !important;
+            }
+
+            .viewer-iframe-wrapper {
+                width: 100% !important;
+                overflow: hidden !important;
+            }
+
+            body.is-topic-view .viewer-pane {
+                height: calc(100vh - 54px - 52px) !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+                background: #000000 !important;
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+            }
+
+            .viewer-screen {
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                position: relative !important;
+                background: #000000 !important;
+                overflow: hidden !important;
+                aspect-ratio: auto !important;
+                flex: 1 !important;
+            }
+
+            .viewer-screen iframe {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                border: none !important;
+                display: block !important;
+            }
+
+            body.is-topic-view .viewer-title-row {
+                display: none !important;
+            }
+
+            body.is-topic-view .viewer-actions-row {
+                display: none !important;
+            }
+
+            body.is-topic-view .viewer-details {
+                display: none !important;
+            }
+
+            body.is-topic-view .mobile-bottom-nav {
+                display: flex !important;
+            }
+
+            body.is-course-view .chapter-sidebar {
+                background: #0d1117 !important;
+            }
+
+            body.is-course-view .main-content {
+                background: #0d1117 !important;
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+                height: 100vh !important;
+                box-sizing: border-box !important;
+            }
+
+            body.is-course-view .course-container {
+                background: #0d1117 !important;
+                height: calc(100vh - 54px) !important;
+                max-height: calc(100vh - 54px) !important;
+            }
+
+            body.is-topic-view .main-content {
+                background: #0d1117 !important;
+                margin-top: 0 !important;
+                padding-top: 0 !important;
+                height: 100vh !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Prevent horizontal overflow */
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100% !important;
+            }
+
+            .root-container {
+                overflow-x: hidden !important;
+                max-width: 100% !important;
+            }
+
+            .view-section {
+                overflow-x: hidden !important;
+            }
+        }
+
+        /* ========================================
+           MOBILE SCROLL & NAVIGATION MEGA-FIX
+           Issues 1-7: scroll chaining, scroll container,
+           touch scroll, active state, nav state, back nav, context
+           ======================================== */
+        @media (max-width: 900px) {
+
+            /* === ISSUE 1 & 3: Scroll chaining + touch scroll === */
+            /* Lock body when in course/topic view to prevent parent scroll */
+            body.is-course-view {
+                overflow: hidden !important;
+                height: 100vh !important;
+                position: fixed !important;
+                width: 100% !important;
+            }
+
+            /* === ISSUE 2: Proper scroll container for course sidebar === */
+            body.is-course-view:not(.is-topic-view) .course-container {
+                height: calc(100vh - 54px) !important;
+                max-height: calc(100vh - 54px) !important;
+                overflow: hidden !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+            body.is-course-view:not(.is-topic-view) .chapter-sidebar {
+                height: 100% !important;
+                max-height: 100% !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                overscroll-behavior: contain !important;
+                padding-bottom: 80px !important;
+            }
+
+            /* === ISSUE 2: Proper scroll container for topic viewer === */
+body.is-topic-view .course-container {
+                  height: calc(100vh - 54px) !important;
+                  max-height: calc(100vh - 54px) !important;
+                  overflow: hidden !important;
+                  position: relative !important;
+                  background: #000 !important;
+              }
+
+            body.is-topic-view .main-content {
+                  height: 100vh !important;
+                  overflow: hidden !important;
+                  position: relative !important;
+                  background: #000 !important;
+              }
+
+            body.is-topic-view .viewer-pane {
+                height: calc(100vh - 54px - 40px) !important;
+                max-height: calc(100vh - 54px - 40px) !important;
+                overflow: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                overscroll-behavior: contain !important;
+            }
+
+            /* === ISSUE 1: Prevent iframe scroll from chaining to parent === */
+            body.is-topic-view .viewer-screen {
+                overscroll-behavior: contain !important;
+                touch-action: pan-y !important;
+            }
+
+            body.is-topic-view .viewer-screen iframe {
+                touch-action: auto !important;
+            }
+
+            /* === ISSUE 4: Active topic state - visual highlight === */
+            body.is-course-view .chapter-item.selected {
+                background: rgba(99, 132, 255, 0.15) !important;
+                border-left: 4px solid #6b8aff !important;
+                position: relative !important;
+            }
+
+            body.is-course-view .chapter-item.selected .chapter-badge {
+                color: #93b0ff !important;
+                font-weight: 600 !important;
+            }
+
+            body.is-course-view .chapter-item.selected .chapter-title {
+                color: rgba(255, 255, 255, 0.95) !important;
+                font-weight: 500 !important;
+            }
+
+            /* === Mobile header back button (topic view) === */
+            .mobile-header-back-btn {
+                display: none !important;
+            }
+            body.is-topic-view .mobile-header-back-btn {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 36px !important;
+                height: 36px !important;
+                min-width: 36px !important;
+                border: none !important;
+                background: transparent !important;
+                color: #fff !important;
+                cursor: pointer !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.is-topic-view .mobile-hamburger {
+                display: none !important;
+            }
+
+            /* === ISSUE 6: Back navigation - mobile breadcrumb bar === */
+            .mobile-topic-breadcrumb {
+                display: none;
+            }
+
+            body.is-topic-view .mobile-topic-breadcrumb {
+                display: none !important;
+                border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+                flex-shrink: 0 !important;
+                min-height: 40px !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 20 !important;
+            }
+
+            .mobile-topic-breadcrumb .breadcrumb-back-btn {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                border-radius: 8px !important;
+                background: rgba(255,255,255,0.08) !important;
+                border: none !important;
+                color: #fff !important;
+                cursor: pointer !important;
+                flex-shrink: 0 !important;
+            }
+
+            .mobile-topic-breadcrumb .breadcrumb-back-btn:active {
+                background: rgba(255,255,255,0.15) !important;
+            }
+
+            .mobile-topic-breadcrumb .breadcrumb-course-name {
+                font-size: 12px !important;
+                color: rgba(255,255,255,0.5) !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+
+            .mobile-topic-breadcrumb .breadcrumb-separator {
+                color: rgba(255,255,255,0.3) !important;
+                font-size: 11px !important;
+                flex-shrink: 0 !important;
+            }
+
+            .mobile-topic-breadcrumb .breadcrumb-topic-name {
+                font-size: 13px !important;
+                color: rgba(255,255,255,0.9) !important;
+                font-weight: 500 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                flex: 1 !important;
+                min-width: 0 !important;
+            }
+
+            /* === ISSUE 5: Fix navigation state — restore home properly === */
+            body:not(.is-course-view) {
+                overflow: auto !important;
+                height: auto !important;
+                position: relative !important;
+            }
+        }
+
+        /* --- TABLET (max-width: 1024px, min-width: 901px) --- */
+        @media screen and (max-width: 1024px) and (min-width: 901px) {
+            .hero-content {
+                width: 60% !important;
+                padding: 30px 24px !important;
+            }
+
+            .carousel-wrapper {
+                padding: 0 24px !important;
+            }
+
+            .carousel-nav-btn {
+                width: 32px !important;
+                height: 32px !important;
+            }
+
+            .nav-prev {
+                left: -4px !important;
+            }
+
+            .nav-next {
+                right: -4px !important;
+            }
+
+            .subject-card {
+                flex: 0 0 160px !important;
+                height: 180px !important;
+            }
+
+            .slider-box {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+                height: 280px !important;
+            }
+
+            .promo-container {
+                flex-direction: column !important;
+                gap: 24px !important;
+                margin: 0 16px 40px !important;
+                padding: 0 !important;
+                width: calc(100% - 32px) !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+        /* NUCLEAR: Remove ALL colored badge backgrounds across ALL themes */
+        .chapter-badge,
+        .chapter-item .chapter-badge,
+        .chapter-item.selected .chapter-badge,
+        body[data-theme] .chapter-badge,
+        body[data-theme] .chapter-item.selected .chapter-badge {
+            background: transparent !important;
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            border-radius: 0 !important;
+        }
+
+        /* NUCLEAR: Hide bottom nav in canvas/fullscreen mode */
+        body.canvas-mode .mobile-bottom-nav {
+            display: none !important;
+        }
+
+        /* ========================================
+           MOBILE MEGA-FIX v2 — All 7 issues
+           ======================================== */
+        @media (max-width: 900px) {
+
+            /* === FIX 1: Iframe not hidden under bottom nav ===
+               Bottom nav is 64px. Account for it in topic view. */
+          body.is-topic-view .viewer-pane {
+                    height: calc(100vh - 54px - 64px - 5vh) !important;
+                    max-height: calc(100vh - 54px - 64px - 5vh) !important;
+                    overflow: hidden !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    -webkit-overflow-scrolling: touch !important;
+                    overscroll-behavior: contain !important;
+                    background: #000 !important;
+                }
+
+              /* Breadcrumb + title row stay fixed size, viewer-screen fills remaining */
+            body.is-topic-view .viewer-screen {
+                flex: 1 1 0% !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: hidden !important;
+                overscroll-behavior: contain !important;
+            }
+
+              /* Hide title between Bookmark and Fullscreen on mobile */
+              .viewer-header-title {
+                  display: none !important;
+              }
+
+              /* Reset the STEP 3 zoom rules that break layout */
+            body.is-topic-view .viewer-screen iframe {
+                  width: 133.33% !important;
+                  height: 133.33% !important;
+                  transform: scale(0.75) !important;
+                  transform-origin: top left !important;
+                  position: absolute !important;
+                  top: 0 !important;
+                  left: 0 !important;
+              }
+
+            /* === FIX 2: Course sidebar scrollable on mobile ===
+               Account for header (54px) + bottom nav (64px) */
+            body.is-course-view:not(.is-topic-view) .course-container {
+                height: calc(100vh - 54px - 64px) !important;
+                max-height: calc(100vh - 54px - 64px) !important;
+                overflow: hidden !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+            body.is-course-view:not(.is-topic-view) .chapter-sidebar {
+                flex: 1 !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                overscroll-behavior: contain !important;
+                padding-bottom: 20px !important;
+                width: 100% !important;
+            }
+
+            /* === FIX 3: Main hamburger sidebar scrollable === */
+            .sidebar {
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                overscroll-behavior: contain !important;
+                padding-bottom: 80px !important;
+            }
+
+            /* === FIX 4: Bookmarks (my-learnings) matches course styling ===
+               On mobile, bookmarks should show full width like course sidebar */
+            body.is-course-view .view-section[id="view-my-learnings"] .course-container,
+            body.is-course-view #view-my-learnings .course-container {
+                height: calc(100vh - 54px - 64px) !important;
+                max-height: calc(100vh - 54px - 64px) !important;
+                overflow: hidden !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+
+            body.is-course-view #view-my-learnings .chapter-sidebar,
+            #chapter-sidebar-my-learnings {
+                flex: 1 !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                width: 100% !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                overscroll-behavior: contain !important;
+                padding: 12px 12px 20px 12px !important;
+            }
+
+            /* === FIX 5: Back button visible ===
+               Show the breadcrumb bar in topic view (it has the back button) */
+            body.is-topic-view .mobile-topic-breadcrumb {
+                display: none !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 20 !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* Also recalc viewer-pane to account for breadcrumb (~40px) + 5vh gap above bottom nav */
+            body.is-topic-view .viewer-pane {
+                height: calc(100vh - 54px - 64px - 5vh) !important;
+                max-height: calc(100vh - 54px - 64px - 5vh) !important;
+            }
+
+            /* === FIX 6: Scroll chaining prevention === */
+            body.is-course-view,
+            body.is-topic-view {
+                overflow: hidden !important;
+                height: 100vh !important;
+                position: fixed !important;
+                width: 100% !important;
+            }
+
+            body.is-topic-view .viewer-screen iframe {
+                touch-action: auto !important;
+            }
+
+            body.is-topic-view .viewer-screen {
+                touch-action: pan-y !important;
+            }
+
+            /* === Canvas/fullscreen: hide mobile header + bottom nav, show canvas bar === */
+            body.canvas-mode .mobile-header {
+                display: none !important;
+            }
+
+            body.canvas-mode .mobile-bottom-nav {
+                display: none !important;
+            }
+
+            body.canvas-mode .viewer-screen {
+                top: 60px !important;
+                height: calc(100vh - 60px) !important;
+                max-height: calc(100vh - 60px) !important;
+            }
+
+            @media (orientation: landscape) {
+                body.canvas-mode .viewer-screen {
+                    top: 0 !important;
+                    height: 100vh !important;
+                    max-height: 100vh !important;
+                }
+            }
+
+              /* When leaving course/topic view, restore normal scroll */
+              body:not(.is-course-view):not(.is-topic-view) {
+                  overflow: auto !important;
+                  height: auto !important;
+                  position: relative !important;
+              }
+
+              /* === MOBILE BOOKMARK BAR (new approach - lives outside viewer-pane) === */
+              /* Hide old dark-header on mobile entirely - replaced by mobile-bookmark-bar */
+              .viewer-dark-header {
+                  display: none !important;
+              }
+
+              /* New mobile bookmark bar - fixed position, can't be affected by viewer-pane CSS */
+              .mobile-bookmark-bar {
+                  position: fixed !important;
+                  top: 54px !important;
+                  left: 0 !important;
+                  right: 0 !important;
+                  height: 40px !important;
+                  background: #111827 !important;
+                  display: none !important;
+                  align-items: center !important;
+                  justify-content: space-between !important;
+                  padding: 0 12px !important;
+                  z-index: 999 !important;
+                  box-sizing: border-box !important;
+              }
+
+              /* Only visible in topic view, never in canvas mode */
+              body.is-topic-view:not(.canvas-mode) .mobile-bookmark-bar {
+                  display: flex !important;
+              }
+
+              .mobile-bm-btn {
+                  display: inline-flex !important;
+                  align-items: center !important;
+                  gap: 6px !important;
+                  padding: 6px 14px !important;
+                  background: transparent !important;
+                  border: 1px solid rgba(255,255,255,0.2) !important;
+                  border-radius: 6px !important;
+                  color: #e5e7eb !important;
+                  font-size: 13px !important;
+                  cursor: pointer !important;
+                  -webkit-tap-highlight-color: transparent !important;
+              }
+
+              .mobile-bm-btn:active {
+                  background: rgba(255,255,255,0.1) !important;
+              }
+
+              .mobile-bm-btn.bookmarked {
+                  background: rgba(249, 115, 22, 0.15) !important;
+                  border-color: #f97316 !important;
+                  color: #f97316 !important;
+              }
+
+              .mobile-bm-btn.bookmarked svg {
+                  fill: #f97316 !important;
+                  stroke: #f97316 !important;
+              }
+
+              /* Adjust viewer-pane top to account for mobile-bookmark-bar (fixed 40px) */
+              body.is-topic-view:not(.canvas-mode) .viewer-pane {
+                  padding-top: 40px !important;
+              }
+
+              /* Ensure viewer-iframe-wrapper fills properly */
+              body.is-topic-view:not(.canvas-mode) .viewer-iframe-wrapper {
+                  flex: 1 1 0% !important;
+                  min-height: 0 !important;
+                  overflow: hidden !important;
+              }
+
+              /* Ensure viewer-pane is flex column */
+              body.is-topic-view:not(.canvas-mode) .viewer-pane {
+                  display: flex !important;
+                  flex-direction: column !important;
+                  overflow: hidden !important;
+              }
+          }
     </style>
 </head>
 
@@ -7866,22 +8921,37 @@
 
         <!-- Mobile Header (Mobile Only) -->
         <div class="mobile-header">
+
+        <!-- MOBILE BOOKMARK BAR - lives OUTSIDE viewer-pane to avoid CSS conflicts -->
+        <div id="mobile-bookmark-bar" class="mobile-bookmark-bar">
+            <button class="mobile-bm-btn" id="mobile-bm-bookmark-btn" onclick="window._mobileBookmarkAction && window._mobileBookmarkAction()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                <span id="mobile-bm-bookmark-label">Bookmark</span>
+            </button>
+            <button class="mobile-bm-btn" id="mobile-bm-fullscreen-btn" onclick="window._mobileFullscreenAction && window._mobileFullscreenAction()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+                <span>Fullscreen</span>
+            </button>
+        </div>
             <div class="mobile-header-left">
+                <!-- Back button (visible only in topic view) -->
+                <button class="mobile-header-back-btn" id="mobile-header-back-btn" aria-label="Back to course outline">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
                 <button class="mobile-hamburger" id="mobile-hamburger" aria-label="Toggle sidebar">
-                    <i data-lucide="menu"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
 
-                <div class="mobile-brand">
-                    <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-                    <div class="brand-text">
-                        <div class="brand-title">Grad Studio</div>
-                        <div class="brand-caption">Learning Platform</div>
-                    </div>
-                </div>
+                  <div class="mobile-brand">
+                    <img src="https://raw.githubusercontent.com/sabs-27/images/main/logo.png" alt="Grad Studio" class="brand-logo-img" style="height: 70px; width: auto; position: relative; top: 2px;">
+                        <div class="brand-text" style="margin-left: -10px;">
+                            <div class="brand-title"><span style="color: #f97316;">Grad</span>Studio</div>
+                      </div>
+                  </div>
             </div>
 
             <div class="mobile-header-right">
-                <!-- Auth buttons will be moved here on mobile via JS -->
+                <button class="mobile-signin-btn" id="mobile-signin-btn" onclick="handleMobileSignIn()">Sign In</button>
             </div>
         </div>
 
@@ -7900,18 +8970,18 @@
                         width="20"></i></button>
             </div>
         </div>
+        <!-- Floating exit button for mobile fullscreen -->
+        <button class="canvas-floating-exit" onclick="exitCanvasMode()">&times;</button>
 
         <!-- NEW DARK HEADER -->
         <header class="main-header">
             <div class="header-left">
                 <button class="header-hamburger" id="header-hamburger" onclick="toggleSidebar()">
-                    <i data-lucide="menu" width="20" height="20"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
                 <div class="header-logo" onclick="switchProvider('home')">
-                    <div class="brand-icon-box" style="width: 32px; height: 32px; font-size: 18px;">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <span class="header-logo-text">Grad Studio</span>
+                    <img src="https://raw.githubusercontent.com/sabs-27/images/main/logo.png" alt="Grad Studio" style="height: 70px; width: auto; position: relative; top: 2px;">
+                    <span class="header-logo-text" style="margin-left: -17px;"><span style="color: #f97316;">Grad</span>Studio</span>
                 </div>
                 <nav class="header-nav">
                     <a href="#" class="header-nav-link active" onclick="switchProvider('home'); return false;">Home</a>
@@ -7924,10 +8994,6 @@
                                 <div class="content-dropdown-grid" id="content-dropdown-grid">
                                     <!-- Populated dynamically -->
                                 </div>
-                                <div class="content-dropdown-footer">
-                                    <a href="#" onclick="switchProvider('home'); return false;">View all solutions
-                                        <span>&rarr;</span></a>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -7937,11 +9003,11 @@
                 <div class="header-search">
                     <input type="text" placeholder="Search documentation..." id="header-search-input"
                         autocomplete="off">
-                    <i data-lucide="search" class="header-search-icon" width="16" height="16"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="header-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     <div class="header-search-dropdown hidden" id="header-search-dropdown"></div>
                 </div>
                 <!-- Theme toggle removed -->
-                <button class="header-signin-btn" onclick="openAuthModal('login')">Sign in</button>
+                <button class="header-signin-btn" id="header-signin-btn" onclick="handleDesktopSignIn()">Sign in</button>
             </div>
         </header>
 
@@ -7954,12 +9020,18 @@
                         Hi, Guest
                     </div>
 
+                    <!-- Search Box -->
+                    <div class="sidebar-search-box">
+                        <i data-lucide="search" width="16" height="16"></i>
+                        <input type="text" id="sidebar-search-input" placeholder="Search courses..." oninput="filterSidebarCourses(this.value)">
+                    </div>
+
                     <ul class="sidebar-menu sidebar-menu-top">
                         <li class="sidebar-item active" id="nav-home" onclick="switchProvider('home')">
-                            <i data-lucide="home"></i> <span class="sidebar-item-label">Home</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span class="sidebar-item-label">Home</span>
                         </li>
                         <li class="sidebar-item" id="nav-my-learnings" onclick="switchProvider('my-learnings')">
-                            <i data-lucide="bookmark"></i> <span class="sidebar-item-label">My Bookmarks</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="sidebar-item-label">My Bookmarks</span>
                         </li>
                     </ul>
 
@@ -7976,6 +9048,12 @@
 
             <!-- MAIN CONTENT -->
             <main class="main-content">
+                <!-- Loading overlay for initial data fetch -->
+                <div id="app-loading-overlay" style="position:absolute;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+                    <div style="width:36px;height:36px;border:3px solid #333;border-top-color:#f97316;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+                    <span style="color:#999;font-size:14px;">Loading...</span>
+                </div>
+                <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
                 <!-- Old auth button removed - now in header -->
 
                 <!-- HOME VIEW -->
@@ -7989,8 +9067,7 @@
                         <div class="hero-content">
                             <span class="hero-kicker">GRAD STUDIO</span>
                             <h1 class="hero-headline">
-                                Designed to make learning technical concepts simple for beginners while also helping
-                                learners refresh and strengthen their existing knowledge.
+                                <span class="desktop-text">Designed to make learning technical concepts<br class="desktop-br"> simple for beginners while also helping learners<br class="desktop-br"> refresh and strengthen their existing knowledge.</span><span class="mobile-text">Designed to make learning<br class="mobile-br"> technical concepts simple for<br class="mobile-br"> beginners while also helping<br class="mobile-br"> learners refresh and strengthen their existing knowledge.</span>
                             </h1>
                         </div>
 
@@ -8163,7 +9240,7 @@
                             <p>Have questions, feedback, or need support? Reach out to us.</p>
                             <div class="contact-box">
                                 <p class="contact-label">Email us at:</p>
-                                <a href="mailto:contact@gradstudio.org" class="contact-email">contact@gradstudio.org</a>
+                                <a href="/cdn-cgi/l/email-protection#dbb8b4b5afbab8af9bbca9babfa8afaebfb2b4f5b4a9bc" class="contact-email"><span class="__cf_email__" data-cfemail="34575b5a405557407453465550474041505d5b1a5b4653">[email&#160;protected]</span></a>
                             </div>
                             <p class="contact-response">We typically respond within 24-48 hours.</p>
                         </div>
@@ -8196,8 +9273,7 @@
                             <p>We may use trusted third-party tools for authentication, analytics, and infrastructure.
                                 These services only receive data necessary to perform their function.</p>
                             <h2>Contact</h2>
-                            <p>If you have questions about privacy, contact us at:<br><a
-                                    href="mailto:contact@gradstudio.org">contact@gradstudio.org</a></p>
+                            <p>If you have questions about privacy, contact us at:<br><a href="/cdn-cgi/l/email-protection#14777b7a607577605473667570676061707d7b3a7b6673"><span class="__cf_email__" data-cfemail="d1b2bebfa5b0b2a591b6a3b0b5a2a5a4b5b8beffbea3b6">[email&#160;protected]</span></a></p>
                         </div>
                     </div>
 
@@ -8337,7 +9413,68 @@
         </div>
 
     </div> <!-- End of desktop-app-container -->
-    <script>
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        // ===== MOBILE SIGN IN/OUT BUTTON =====
+        function handleMobileSignIn() {
+            const isLoggedIn = localStorage.getItem('lp_is_logged_in') === 'true' || Boolean(localStorage.getItem('lp_auth_token'));
+            if (isLoggedIn) {
+                // Sign out
+                if (!confirm("Sign out?")) return;
+                if (typeof clearAuthState === 'function') clearAuthState();
+                if (typeof renderAuthButton === 'function') renderAuthButton();
+                updateMobileSignInBtn();
+                location.reload();
+            } else {
+                // Open auth modal
+                if (typeof openAuthModal === 'function') openAuthModal('login');
+            }
+        }
+        window.handleMobileSignIn = handleMobileSignIn;
+
+        function handleDesktopSignIn() {
+            const isLoggedIn = localStorage.getItem('lp_is_logged_in') === 'true' || Boolean(localStorage.getItem('lp_auth_token'));
+            if (isLoggedIn) {
+                if (!confirm("Sign out?")) return;
+                if (typeof clearAuthState === 'function') clearAuthState();
+                if (typeof renderAuthButton === 'function') renderAuthButton();
+                updateDesktopSignInBtn();
+                updateMobileSignInBtn();
+                location.reload();
+            } else {
+                if (typeof openAuthModal === 'function') openAuthModal('login');
+            }
+        }
+        window.handleDesktopSignIn = handleDesktopSignIn;
+
+        function updateDesktopSignInBtn() {
+            const btn = document.getElementById('header-signin-btn');
+            if (!btn) return;
+            const isLoggedIn = localStorage.getItem('lp_is_logged_in') === 'true' || Boolean(localStorage.getItem('lp_auth_token'));
+            btn.textContent = isLoggedIn ? 'Sign Out' : 'Sign In';
+        }
+        window.updateDesktopSignInBtn = updateDesktopSignInBtn;
+
+        function updateMobileSignInBtn() {
+            const btn = document.getElementById('mobile-signin-btn');
+            if (!btn) return;
+            const isLoggedIn = localStorage.getItem('lp_is_logged_in') === 'true' || Boolean(localStorage.getItem('lp_auth_token'));
+            btn.textContent = isLoggedIn ? 'Sign Out' : 'Sign In';
+        }
+        window.updateMobileSignInBtn = updateMobileSignInBtn;
+
+        // Update button on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMobileSignInBtn();
+            updateDesktopSignInBtn();
+
+            // --- Anti-scraping: disable right-click on viewer panes ---
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.closest('.viewer-pane') || e.target.closest('.viewer-screen') || e.target.tagName === 'IFRAME') {
+                    e.preventDefault();
+                }
+            });
+        });
+
         // ===== FORCE DESKTOP VIEW FUNCTIONS (Available Immediately) =====
         window.forceDesktopView = function () {
             document.body.classList.add('force-desktop-view');
@@ -8368,7 +9505,7 @@
         // - Footer bar shows with mock data (0 views, 0 likes, etc.)
         // - User shows as "Hi, Guest" (not logged in)
         // To switch back to live API, set USE_MOCK_DATA = false
-        const USE_MOCK_DATA = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'; // Change to false to use live API
+        const USE_MOCK_DATA = false ; // Set to true only for local development without API
 
         // Ensure guest state when using mock data (optional - comment out if you want to test logged-in state)
         if (USE_MOCK_DATA && typeof localStorage !== 'undefined') {
@@ -8380,6 +9517,30 @@
             baseUrl: 'https://api.gradstudio.org',
             timeout: 30000,
             retryAttempts: 2
+        };
+
+        // ===== SIMULATION URL OBFUSCATION =====
+        // Encode sim URLs in DOM so scrapers can't read them from data attributes
+        window._simEncode = function(url) {
+            if (!url) return '';
+            const k = 'gS$7x!qR';
+            let r = '';
+            for (let i = 0; i < url.length; i++) {
+                r += String.fromCharCode(url.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+            }
+            return btoa(r);
+        };
+        window._simDecode = function(encoded) {
+            if (!encoded) return '';
+            try {
+                const d = atob(encoded);
+                const k = 'gS$7x!qR';
+                let r = '';
+                for (let i = 0; i < d.length; i++) {
+                    r += String.fromCharCode(d.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+                }
+                return r;
+            } catch(e) { return ''; }
         };
 
         // ===== ACCESS STATE (CLIENT-SIDE FLAGS) =====
@@ -9110,6 +10271,12 @@
         };
         window.bookmarkState = BookmarkState;
 
+        // Track currently active topic for bookmark (especially needed on mobile where sidebar is hidden)
+        window.currentActiveTopic = { courseId: null, topicId: null };
+
+          // Mock bookmarks removed - bookmark state starts empty
+          // Real bookmarks are loaded from API when user is logged in
+
         // Helper function to normalize courseId (always lowercase)
         function normalizeCourseId(courseId) {
             return (courseId || '').toString().toLowerCase().trim();
@@ -9129,7 +10296,7 @@
         }
 
         // Helper function to set topic bookmark state
-        function setTopicBookmark(courseId, topicId, bookmarked) {
+        function setTopicBookmark(courseId, topicId, bookmarked, meta) {
             if (!courseId || !topicId) return;
             const key = getBookmarkKey(courseId, topicId);
             if (bookmarked) {
@@ -9137,7 +10304,28 @@
             } else {
                 BookmarkState.topicBookmarks.delete(key);
             }
+            // Persist to localStorage
+            try {
+                const stored = JSON.parse(localStorage.getItem('lp_bookmarks') || '{}');
+                if (bookmarked) {
+                    stored[key] = { courseId, topicId, ts: Date.now(), title: meta?.title || topicId, courseTitle: meta?.courseTitle || courseId, filePath: meta?.filePath || '', slug: meta?.slug || '' };
+                } else {
+                    delete stored[key];
+                }
+                localStorage.setItem('lp_bookmarks', JSON.stringify(stored));
+            } catch(e) { console.warn('bookmark persist failed', e); }
         }
+
+        // Load bookmarks from localStorage on init
+        (function loadLocalBookmarks() {
+            try {
+                const stored = JSON.parse(localStorage.getItem('lp_bookmarks') || '{}');
+                for (const [key, val] of Object.entries(stored)) {
+                    BookmarkState.topicBookmarks.set(key, true);
+                    if (val.topicId) BookmarkState.simIds.add(val.topicId);
+                }
+            } catch(e) { console.warn('bookmark load failed', e); }
+        })();
 
         // initialize icons
         if (window.lucide) lucide.createIcons();
@@ -9597,7 +10785,7 @@
                                 data-course-id="${courseid}"
                                 data-sim-id="${itemId}"
                              data-slug="${itemSlug}"
-                             data-link="${itemlocked ? '' : (item.link || '')}"
+                             data-link="${itemlocked ? '' : (window._simEncode ? window._simEncode(item.link || '') : (item.link || ''))}"
                              data-locked="${itemlocked ? 'true' : 'false'}"
                              data-views="${item.views ?? '0'}"
                              data-likes="${item.likes ?? '0'}"
@@ -9641,22 +10829,32 @@
                         <div class="chapter-content">${chapterhtml}</div>
                     </div>
                     <div class="viewer-pane">
+                        <!-- Mobile breadcrumb bar for back navigation + context -->
+                        <div class="mobile-topic-breadcrumb" id="breadcrumb-${courseid}">
+                            <button class="breadcrumb-back-btn" onclick="mobileBackToCourseOutline('${courseid}')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span class="breadcrumb-course-name" id="breadcrumb-course-${courseid}">${coursetitlehtml || courseid}</span>
+                            <span class="breadcrumb-separator">›</span>
+                            <span class="breadcrumb-topic-name" id="breadcrumb-topic-${courseid}">Select a topic</span>
+                        </div>
                         <!-- expand handle shown when sidebar is collapsed -->
                         <div class="chapter-expand-handle" onclick="expandchaptersidebar('${courseid}')" title="expand sidebar">
                             <i data-lucide="chevron-right"></i>
                         </div>
-                        <!-- Dark SaaS-style viewer header -->
-                        <div class="viewer-dark-header">
-                            <button class="viewer-ghost-btn viewer-bookmark-btn" id="viewer-bookmark-${courseid}" onclick="toggleViewerBookmark('${courseid}')">
-                                <i data-lucide="bookmark" width="16" height="16"></i>
-                                <span>Bookmark</span>
-                            </button>
-                            <div class="viewer-header-title" id="viewer-title-${courseid}">Course overview</div>
-                            <button class="viewer-ghost-btn viewer-fullscreen-btn" onclick="togglefullscreen('${viewerid}')">
-                                <i data-lucide="maximize-2" width="16" height="16"></i>
-                                <span>Fullscreen</span>
-                            </button>
-                        </div>
+                          <!-- Dark SaaS-style viewer header -->
+                          <div class="viewer-dark-header">
+                              <button class="viewer-ghost-btn viewer-bookmark-btn" id="viewer-bookmark-${courseid}" onclick="toggleViewerBookmark('${courseid}')">
+                                  <i data-lucide="bookmark" width="16" height="16"></i>
+                                  <span>Bookmark</span>
+                              </button>
+                              <span class="bookmark-toast" id="bookmark-toast-${courseid}">Added to My Bookmarks</span>
+                              <div class="viewer-header-title" id="viewer-title-${courseid}">Course overview</div>
+                              <button class="viewer-ghost-btn viewer-fullscreen-btn" onclick="togglefullscreen('${viewerid}')">
+                                  <i data-lucide="maximize-2" width="16" height="16"></i>
+                                  <span>Fullscreen</span>
+                              </button>
+                          </div>
                         <!-- Rounded iframe container -->
                         <div class="viewer-iframe-wrapper">
                             <div class="viewer-screen" id="${viewerid}">${showcourselock ? lockedmessagehtml : ''}</div>
@@ -9769,7 +10967,7 @@
                         courseId = normalizeCourseId(courseId);
                         const bookmarkBtn = item.querySelector('.bookmark-btn');
                         if (bookmarkBtn) {
-                            const isBookmarked = isTopicBookmarked(courseId, topicId) || BookmarkState.simIds.has(topicId);
+                            const isBookmarked = isTopicBookmarked(courseId, topicId);
                             bookmarkBtn.classList.toggle('bookmarked', isBookmarked);
                         }
                     }
@@ -9817,7 +11015,7 @@
             }
 
             console.log('selectchapter called, element:', el);  // debug
-            console.log('data-link:', el.dataset.link);  // debug
+            // debug removed for security
             console.log('data-sim-id:', el.dataset.simId);  // debug
 
             const sidebar = el.closest('.chapter-sidebar');
@@ -9875,6 +11073,9 @@
                 reportlabel.textContent = isreported ? 'Reported' : 'Report';
             }
 
+            // Store current active topic globally (needed for mobile bookmark)
+            window.currentActiveTopic = { courseId: _courseidtmp, topicId: el.dataset.simId };
+
             const bookmarkbutton = document.getElementById(`bookmark-button-${_courseidtmp}`);
             if (bookmarkbutton) {
                 const topicId = el.dataset.simId;
@@ -9882,7 +11083,7 @@
                 bookmarkbutton.dataset.courseId = _courseidtmp;
                 // Use topic-level bookmark key (normalize courseId for consistent checking)
                 const normalizedCourseId = normalizeCourseId(_courseidtmp);
-                const isbookmarked = isTopicBookmarked(normalizedCourseId, topicId) || BookmarkState.simIds.has(topicId);
+                const isbookmarked = isTopicBookmarked(normalizedCourseId, topicId);
                 bookmarkbutton.classList.toggle('bookmarked', isbookmarked);
             }
 
@@ -9913,6 +11114,61 @@
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
             if (isMobile) {
                 document.body.classList.add('is-topic-view');
+                // Update breadcrumb with current topic name
+                const breadcrumbTopic = document.getElementById(`breadcrumb-topic-${_courseidtmp}`);
+                if (breadcrumbTopic) {
+                    breadcrumbTopic.textContent = _topictitle;
+                }
+                // Scroll body to top when entering topic view (fixes position:fixed offset)
+                window.scrollTo(0, 0);
+
+                // Show mobile bookmark bar (CSS handles display via is-topic-view)
+                const mobileBar = document.getElementById('mobile-bookmark-bar');
+                if (mobileBar) {
+                    // Update bookmark button state
+                    const bmBtn = document.getElementById('mobile-bm-bookmark-btn');
+                    const bmLabel = document.getElementById('mobile-bm-bookmark-label');
+                    const normalizedCid = normalizeCourseId(_courseidtmp);
+                    const topicSimId = el.dataset.simId;
+                    const isLoggedIn = AccessState.isLoggedIn || AccessState.authToken;
+                    const isMyLearnings = _courseidtmp === 'my-learnings';
+
+                    if (isMyLearnings) {
+                        // In bookmarks view, show "Remove Bookmark"
+                        if (bmLabel) bmLabel.textContent = 'Remove Bookmark';
+                        if (bmBtn) bmBtn.classList.add('bookmarked');
+                        window._mobileBookmarkAction = function() {
+                            const courseIdForRemove = el.dataset.courseId || _courseidtmp;
+                            removeBookmark(normalizeCourseId(courseIdForRemove), topicSimId);
+                        };
+                    } else if (!isLoggedIn) {
+                        // Not logged in
+                        if (bmLabel) bmLabel.textContent = 'Sign in to Bookmark';
+                        if (bmBtn) bmBtn.classList.remove('bookmarked');
+                        window._mobileBookmarkAction = function() {
+                            toggleViewerBookmark(_courseidtmp);
+                        };
+                    } else {
+                        // Normal course view, logged in
+                        const isBm = isTopicBookmarked(normalizedCid, topicSimId);
+                        if (bmLabel) bmLabel.textContent = isBm ? 'Bookmarked' : 'Bookmark';
+                        if (bmBtn) bmBtn.classList.toggle('bookmarked', isBm);
+                        window._mobileBookmarkAction = function() {
+                            toggleViewerBookmark(_courseidtmp);
+                            setTimeout(() => {
+                                const isNowBm = isTopicBookmarked(normalizedCid, topicSimId);
+                                if (bmLabel) bmLabel.textContent = isNowBm ? 'Bookmarked' : 'Bookmark';
+                                if (bmBtn) bmBtn.classList.toggle('bookmarked', isNowBm);
+                            }, 200);
+                        };
+                    }
+
+                    // Wire up fullscreen action
+                    window._mobileFullscreenAction = function() {
+                        togglefullscreen(viewerid);
+                    };
+                }
+
                 // Clear any landing page content immediately when topic is selected
                 const screen = document.getElementById(viewerid);
                 if (screen) {
@@ -9929,11 +11185,30 @@
             }
 
             if (el.dataset.link) {
-                console.log('calling opensimulation with:', el.dataset.link);  // debug
+                const decodedLink = window._simDecode ? window._simDecode(el.dataset.link) : el.dataset.link;
                 const simid = el.dataset.simId || null;
-                opensimulation(el.dataset.link, simid, viewerid);
+                opensimulation(decodedLink, simid, viewerid);
+            } else if (el.dataset.simId && el.dataset.courseId) {
+                (async () => {
+                    try {
+                        const cid = normalizeCourseId(el.dataset.courseId);
+                        const courseData = await window.learningapi.cachedapi.getcourse(cid);
+                        if (courseData && courseData.sections) {
+                            for (const section of courseData.sections) {
+                                const topic = section.simulations?.find(s => s.id === el.dataset.simId);
+                                if (topic && topic.link) {
+                                    el.dataset.link = window._simEncode ? window._simEncode(topic.link) : topic.link;
+                                    opensimulation(topic.link, el.dataset.simId, viewerid);
+                                    return;
+                                }
+                            }
+                        }
+                        closesimulation(viewerid);
+                    } catch (err) {
+                        closesimulation(viewerid);
+                    }
+                })();
             } else {
-                console.log('no data-link found, calling closesimulation');  // debug
                 closesimulation(viewerid);
             }
         };
@@ -9946,6 +11221,10 @@
             // Remove topic view class
             document.body.classList.remove('is-topic-view');
 
+            // Scroll to previously selected item in sidebar
+            const view = document.getElementById(`view-${courseId}`);
+            const selectedItem = view ? view.querySelector('.chapter-item.selected') : null;
+
             // Clear iframe
             const viewerid = `viewer-screen-${courseId}`;
             const screen = document.getElementById(viewerid);
@@ -9953,12 +11232,12 @@
                 screen.innerHTML = '';
             }
 
-            // Deselect all chapter items
-            const view = document.getElementById(`view-${courseId}`);
-            if (view) {
-                view.querySelectorAll('.chapter-item').forEach(item => {
-                    item.classList.remove('selected');
-                });
+            // Keep selection visible (don't deselect) so user sees where they were
+            // Scroll sidebar to show the selected item
+            if (selectedItem) {
+                setTimeout(() => {
+                    selectedItem.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }, 100);
             }
 
             // Reset title
@@ -9984,12 +11263,11 @@
             const allheaders = chaptercontent.querySelectorAll('.chapter-section-header');
 
             if (!searchterm) {
-                // show all items and headers
-                allitems.forEach(item => {
-                    item.style.display = '';
-                });
-                allheaders.forEach(header => {
-                    header.style.display = '';
+                // show all items, headers, and section wrappers
+                allitems.forEach(item => { item.style.display = ''; });
+                allheaders.forEach(header => { header.style.display = ''; });
+                chaptercontent.querySelectorAll('.chapter-section-items').forEach(wrapper => {
+                    wrapper.style.display = '';
                 });
                 return;
             }
@@ -9997,7 +11275,7 @@
             // filter items
             allitems.forEach(item => {
                 const title = item.querySelector('.chapter-title')?.textContent.toLowerCase() || '';
-                const badge = item.querySelector('.chapter-badge')?.textContent || '';
+                const badge = item.querySelector('.chapter-badge')?.textContent.toLowerCase() || '';
 
                 if (title.includes(searchterm) || badge.includes(searchterm)) {
                     item.style.display = '';
@@ -10006,20 +11284,30 @@
                 }
             });
 
-            // show/hide headers based on whether their section has visible items
+            // show/hide headers and their wrapper divs based on visible items inside
             allheaders.forEach(header => {
-                let hasvisibleitems = false;
-                let next = header.nextElementSibling;
-
-                while (next && !next.classList.contains('chapter-section-header')) {
-                    if (next.classList.contains('chapter-item') && next.style.display !== 'none') {
-                        hasvisibleitems = true;
-                        break;
+                // Find the items wrapper - it's the next sibling div with class chapter-section-items
+                const itemsWrapper = header.nextElementSibling;
+                if (!itemsWrapper || !itemsWrapper.classList.contains('chapter-section-items')) {
+                    // Fallback: check siblings directly (flat structure)
+                    let hasvisibleitems = false;
+                    let next = header.nextElementSibling;
+                    while (next && !next.classList.contains('chapter-section-header')) {
+                        if (next.classList.contains('chapter-item') && next.style.display !== 'none') {
+                            hasvisibleitems = true;
+                            break;
+                        }
+                        next = next.nextElementSibling;
                     }
-                    next = next.nextElementSibling;
+                    header.style.display = hasvisibleitems ? '' : 'none';
+                    return;
                 }
 
+                // Check if any items inside wrapper are visible
+                const visibleItems = itemsWrapper.querySelectorAll('.chapter-item:not([style*="display: none"])');
+                const hasvisibleitems = visibleItems.length > 0;
                 header.style.display = hasvisibleitems ? '' : 'none';
+                itemsWrapper.style.display = hasvisibleitems ? '' : 'none';
             });
         };
 
@@ -10028,7 +11316,6 @@
         window.currentsimulation = null;
 
         window.opensimulation = async function (filepath, simid, viewerid) {
-            console.log('opensimulation called with:', filepath, simid, viewerid);  // debug
 
             // use the specific viewer id if provided, otherwise find active
             let screen;
@@ -10056,16 +11343,18 @@
             const iframe = document.createElement('iframe');
             iframe.src = window.learningapi.api.getsimulationurl(filepath);
             iframe.title = "simulation viewer";
-            iframe.allowFullscreen = true; // allow fullscreen from within the iframe
+            iframe.allowFullscreen = true;
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
             iframe.style = "width:100%; height:100%; border:none; display:block; position:absolute; top:0; left:0;";
 
             // wait for load to ensure cleaner transition
-            iframe.onload = () => {
-                console.log('iframe loaded:', filepath);
-            };
+            iframe.onload = () => {};
 
             screen.appendChild(iframe);
             currentsimulation = { simid }; window.currentsimulation = currentsimulation;
+
+            // Mobile bookmark bar is handled separately - no need to touch dark-header here
 
             // increment view count if simid exists
             if (simid) {
@@ -10224,12 +11513,39 @@
 
         // --- bookmark logic ---
         async function refreshBookmarks() {
+            // In mock mode, keep the pre-populated mock bookmarks
+            if (USE_MOCK_DATA) {
+                window.courseitemcounts['my-learnings'] = BookmarkState.items.length;
+                renderMyLearningsView();
+                updateBookmarkButtons();
+                return;
+            }
+
             BookmarkState.items = [];
             BookmarkState.simIds = new Set();
             BookmarkState.topicBookmarks.clear();
 
             if (!AccessState.authToken) {
-                window.courseitemcounts['my-learnings'] = 0;
+                // Use local bookmarks from localStorage when not logged in
+                try {
+                    const stored = JSON.parse(localStorage.getItem('lp_bookmarks') || '{}');
+                    const localItems = Object.values(stored).map(v => ({
+                        simulation_id: v.topicId,
+                        course_id: v.courseId,
+                        title: v.title || v.topicId,
+                        course_title: v.courseTitle || v.courseId,
+                        file_path: v.filePath || '',
+                        slug: v.slug || ''
+                    }));
+                    BookmarkState.items = localItems;
+                    BookmarkState.simIds = new Set(localItems.map(i => i.simulation_id));
+                    // Restore topicBookmarks from localStorage
+                    BookmarkState.topicBookmarks.clear();
+                    for (const [key, val] of Object.entries(stored)) {
+                        BookmarkState.topicBookmarks.set(key, true);
+                    }
+                } catch(e) { console.warn('local bookmark load failed', e); }
+                window.courseitemcounts['my-learnings'] = BookmarkState.items.length;
                 renderMyLearningsView();
                 updateBookmarkButtons();
                 return;
@@ -10323,13 +11639,10 @@
                     courseId = normalizeCourseId(courseId);
                 }
 
-                // Check topic-level bookmark first, then fallback to simIds
+                // Check topic-level bookmark
                 let isBookmarked = false;
                 if (courseId) {
                     isBookmarked = isTopicBookmarked(courseId, topicId);
-                }
-                if (!isBookmarked) {
-                    isBookmarked = BookmarkState.simIds.has(topicId);
                 }
                 button.classList.toggle('bookmarked', isBookmarked);
             });
@@ -10358,24 +11671,33 @@
         }
 
         function showBookmarkToast(courseid, message) {
-            const toast = document.getElementById(`bookmark-toast-${courseid}`);
-            if (!toast) return;
+            // Use a single global toast element appended to body so it's never hidden by parent display:none
+            let toast = document.getElementById('global-bookmark-toast');
+            if (!toast) {
+                toast = document.createElement('span');
+                toast.id = 'global-bookmark-toast';
+                toast.className = 'bookmark-toast';
+                document.body.appendChild(toast);
+            }
             toast.textContent = message;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 1400);
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2000);
         }
 
-        async function togglebookmark(event, courseid, simidOverride) {
+          async function togglebookmark(event, courseid, simidOverride) {
             if (event) event.stopPropagation();
-            if (!(AccessState.isLoggedIn || AccessState.authToken)) {
-                showBookmarkToast(courseid, 'Please log in to save bookmarks.');
-                return;
-            }
 
             const button = event?.currentTarget;
             // Get topicId from override, button dataset, or selected item
             let topicId = simidOverride || button?.dataset?.simId;
             let courseId = button?.dataset?.courseId || courseid;
+
+            // Fallback to globally tracked active topic
+            if (!topicId && window.currentActiveTopic?.topicId) {
+                topicId = window.currentActiveTopic.topicId;
+                courseId = window.currentActiveTopic.courseId || courseId;
+            }
 
             // If topicId not found, try to get from selected chapter item
             if (!topicId) {
@@ -10392,36 +11714,79 @@
 
             if (!topicId || !courseId) {
                 console.warn('Cannot bookmark: missing topicId or courseId', { topicId, courseId });
+                showBookmarkToast(courseid, 'Select a topic first');
                 return;
             }
 
-            try {
-                // Use topicId for API call (backend uses simId)
-                const result = await window.learningapi.api.togglebookmark(topicId);
-                if (result.bookmarked) {
-                    BookmarkState.simIds.add(topicId);
-                    // Store topic-level bookmark using <courseId>:<topicId> key
-                    setTopicBookmark(courseId, topicId, true);
-                } else {
-                    BookmarkState.simIds.delete(topicId);
-                    // Remove topic-level bookmark
-                    setTopicBookmark(courseId, topicId, false);
+            const isCurrentlyBookmarked = isTopicBookmarked(courseId, topicId);
+            const newState = !isCurrentlyBookmarked;
+
+            // Gather metadata from selected chapter item for localStorage
+            let meta = {};
+            const activeview = document.getElementById(`view-${courseId}`) || document.getElementById(`view-${courseid}`);
+            const selItem = activeview?.querySelector('.chapter-item.selected');
+            if (selItem) {
+                const rawLink = selItem.dataset.link ? (window._simDecode ? window._simDecode(selItem.dataset.link) : selItem.dataset.link) : '';
+                meta = {
+                    title: selItem.querySelector('.chapter-title')?.textContent?.replace(/\s*\(simulation\)\s*/gi, '').trim() || topicId,
+                    courseTitle: courseId,
+                    filePath: rawLink,
+                    slug: selItem.dataset.slug || ''
+                };
+            }
+
+            // Always save locally first (works with or without login)
+            if (newState) {
+                BookmarkState.simIds.add(topicId);
+                setTopicBookmark(courseId, topicId, true, meta);
+            } else {
+                BookmarkState.simIds.delete(topicId);
+                setTopicBookmark(courseId, topicId, false);
+            }
+
+            // Update UI immediately
+            updateTopicBookmarkUI(courseId, topicId, newState);
+            updateViewerBookmarkBtn(courseid);
+            showBookmarkToast(courseid, newState ? 'Bookmarked!' : 'Removed from Bookmarks');
+
+            // If logged in, also sync to server
+            if (AccessState.isLoggedIn || AccessState.authToken) {
+                try {
+                    await window.learningapi.api.togglebookmark(topicId);
+                    await refreshBookmarks();
+                } catch (error) {
+                    console.error('bookmark server sync failed:', error);
+                    // Local bookmark still saved, just server sync failed
                 }
-                // Update only the specific topic's UI (not all bookmarks)
-                updateTopicBookmarkUI(courseId, topicId, result.bookmarked);
-                if (result.bookmarked) {
-                    showBookmarkToast(courseid, 'Added to My Bookmarks');
-                } else {
-                    showBookmarkToast(courseid, 'Removed from My Bookmarks');
-                }
-                // Refresh to sync with server (but don't clear our local state first)
-                // The refresh will merge with our current state
-                await refreshBookmarks();
-            } catch (error) {
-                console.error('bookmark failed:', error);
-                alert('failed to update bookmark: ' + (error.message || error));
             }
         }
+
+        async function removeBookmark(courseId, topicId) {
+            // Remove locally
+            BookmarkState.simIds.delete(topicId);
+            setTopicBookmark(courseId, topicId, false);
+            // Remove from BookmarkState.items
+            BookmarkState.items = BookmarkState.items.filter(b => b.simulation_id !== topicId);
+            // Update UI
+            updateTopicBookmarkUI(courseId, topicId, false);
+            showBookmarkToast('my-learnings', 'Removed from Bookmarks');
+
+            // On mobile, go back to outline after removing
+            const isMobile = window.matchMedia('(max-width: 900px)').matches;
+            if (isMobile) {
+                document.body.classList.remove('is-topic-view');
+            }
+
+            // Re-render the bookmarks view
+            renderMyLearningsView();
+            // Sync to server if logged in
+            if (AccessState.isLoggedIn || AccessState.authToken) {
+                try {
+                    await window.learningapi.api.togglebookmark(topicId);
+                } catch (e) { console.error('unbookmark server sync failed', e); }
+            }
+        }
+        window.removeBookmark = removeBookmark;
 
         function handlebookmarkclick(courseid, event) {
             if (event) event.stopPropagation();
@@ -10439,8 +11804,13 @@
             }
 
             // Ensure we have both courseId and topicId
-            const topicId = button.dataset.simId || selectedItem?.dataset?.simId;
+            let topicId = button.dataset.simId || selectedItem?.dataset?.simId;
             const courseId = button.dataset.courseId || courseid;
+
+            // Fallback to globally tracked active topic
+            if (!topicId && window.currentActiveTopic?.topicId) {
+                topicId = window.currentActiveTopic.topicId;
+            }
 
             if (!topicId) {
                 console.warn('No topic selected to bookmark');
@@ -10457,13 +11827,28 @@
 
         // Viewer header bookmark button handler
         function toggleViewerBookmark(courseid) {
+            // Check if user is signed in
+            if (!AccessState.isLoggedIn && !AccessState.authToken) {
+                showBookmarkToast(courseid, 'Sign in to bookmark');
+                // Open auth modal after a brief delay
+                setTimeout(() => openAuthModal('login'), 800);
+                return;
+            }
+
             const activeview = document.getElementById(`view-${courseid}`);
             const selectedItem = activeview?.querySelector('.chapter-item.selected');
-            const topicId = selectedItem?.dataset?.simId;
-            const courseId = selectedItem?.dataset?.courseId || courseid;
+            let topicId = selectedItem?.dataset?.simId;
+            let courseId = selectedItem?.dataset?.courseId || courseid;
+
+            // Fallback to globally tracked active topic (needed on mobile where sidebar is hidden)
+            if (!topicId && window.currentActiveTopic?.topicId) {
+                topicId = window.currentActiveTopic.topicId;
+                courseId = window.currentActiveTopic.courseId || courseid;
+            }
 
             if (!topicId) {
                 console.warn('No topic selected to bookmark');
+                showBookmarkToast(courseid, 'Open a topic first to bookmark it');
                 return;
             }
 
@@ -10474,6 +11859,9 @@
             }, courseId, topicId).then(() => {
                 // Update viewer bookmark button state
                 updateViewerBookmarkBtn(courseid);
+            }).catch(err => {
+                console.error('Bookmark toggle failed:', err);
+                showBookmarkToast(courseid, 'Bookmark failed. Try again.');
             });
         }
         window.toggleViewerBookmark = toggleViewerBookmark;
@@ -10481,18 +11869,42 @@
         function updateViewerBookmarkBtn(courseid) {
             const btn = document.getElementById(`viewer-bookmark-${courseid}`);
             if (!btn) return;
+
+            const isLoggedIn = AccessState.isLoggedIn || AccessState.authToken;
+
+            // If not logged in, show sign-in prompt
+            if (!isLoggedIn && courseid !== 'my-learnings') {
+                btn.classList.remove('bookmarked');
+                const spanEl = btn.querySelector('span');
+                if (spanEl) spanEl.textContent = 'Sign in to Bookmark';
+                return;
+            }
+
             const activeview = document.getElementById(`view-${courseid}`);
             const selectedItem = activeview?.querySelector('.chapter-item.selected');
-            const topicId = selectedItem?.dataset?.simId;
+            let topicId = selectedItem?.dataset?.simId;
+
+            // Fallback to globally tracked active topic
+            if (!topicId && window.currentActiveTopic?.topicId) {
+                topicId = window.currentActiveTopic.topicId;
+            }
+
             if (!topicId) {
                 btn.classList.remove('bookmarked');
-                btn.querySelector('span').textContent = 'Bookmark';
+                const spanEl = btn.querySelector('span');
+                if (spanEl) spanEl.textContent = 'Bookmark';
                 return;
             }
             const normalizedCourseId = normalizeCourseId(courseid);
-            const isBookmarked = isTopicBookmarked(normalizedCourseId, topicId) || BookmarkState.simIds.has(topicId);
+            const isBookmarked = isTopicBookmarked(normalizedCourseId, topicId);
             btn.classList.toggle('bookmarked', isBookmarked);
-            btn.querySelector('span').textContent = isBookmarked ? 'Bookmarked' : 'Bookmark';
+            if (courseid === 'my-learnings') {
+                const spanEl = btn.querySelector('span');
+                if (spanEl) spanEl.textContent = 'Remove Bookmark';
+            } else {
+                const spanEl = btn.querySelector('span');
+                if (spanEl) spanEl.textContent = isBookmarked ? 'Bookmarked' : 'Bookmark';
+            }
         }
         window.updateViewerBookmarkBtn = updateViewerBookmarkBtn;
 
@@ -10500,18 +11912,35 @@
             const container = document.getElementById('view-my-learnings');
             if (!container) return;
 
-            if (!(AccessState.isLoggedIn || AccessState.authToken)) {
+            if (!USE_MOCK_DATA && !(AccessState.isLoggedIn || AccessState.authToken) && BookmarkState.items.length === 0) {
+                // Check localStorage for local bookmarks
+                try {
+                    const stored = JSON.parse(localStorage.getItem('lp_bookmarks') || '{}');
+                    if (Object.keys(stored).length > 0) {
+                        // Load local bookmarks into BookmarkState and continue rendering
+                        BookmarkState.items = Object.values(stored).map(v => ({
+                            simulation_id: v.topicId,
+                            course_id: v.courseId,
+                            title: v.title || v.topicId,
+                            course_title: v.courseTitle || v.courseId,
+                            file_path: v.filePath || '',
+                            slug: v.slug || ''
+                        }));
+                    }
+                } catch(e) {}
+                if (BookmarkState.items.length === 0) {
                 container.innerHTML = `
                             <div class="course-header">
                                 <div class="course-logo"><i data-lucide="bookmark"></i></div>
                                 <div class="course-title">My Bookmarks</div>
                             </div>
                             <div style="padding: 40px; text-align: center; color: #666;">
-                                <p>Please log in to view your bookmarks.</p>
+                                <p>No bookmarks yet. Tap Bookmark to save a simulation.</p>
                             </div>
                         `;
                 if (window.lucide) lucide.createIcons();
                 return;
+              }
             }
 
             const bookmarks = BookmarkState.items || [];
@@ -10621,7 +12050,7 @@
                                       data-course-id="${normalizedCourseId}"
                                       data-sim-id="${item.simulation_id}"
                                      data-slug="${item.slug || ''}"
-                                     data-link="${topicLink}"
+                                     data-link="${window._simEncode ? window._simEncode(topicLink) : topicLink}"
                                      data-locked="false"
                                      data-views="${item.views ?? ''}"
                                      data-likes="${item.likes ?? ''}"
@@ -10633,7 +12062,11 @@
                                     <div class="chapter-info">
                                         <div class="chapter-title">${item.title}</div>
                                     </div>
-                                    <div class="chapter-item-actions"></div>
+                                    <div class="chapter-item-actions">
+                                          <button class="unbookmark-btn" title="Remove bookmark" onclick="event.stopPropagation(); removeBookmark('${normalizedCourseId}', '${item.simulation_id}')">
+                                              <i data-lucide="bookmark-minus" width="14" height="14"></i>
+                                          </button>
+                                      </div>
                                 </div>
                             `;
                 });
@@ -10657,12 +12090,37 @@
                                 </div>
                                 <div class="chapter-content">${chapterhtml}</div>
                             </div>
-                            <div class="viewer-pane">
-                                <div class="chapter-expand-handle" onclick="expandchaptersidebar('my-learnings')" title="expand sidebar">
-                                    <i data-lucide="chevron-right"></i>
-                                </div>
-                                <div class="viewer-screen" id="${viewerid}"></div>
-                                <div class="viewer-title-row">
+                              <div class="viewer-pane">
+                                  <!-- Mobile breadcrumb bar for back navigation -->
+                                  <div class="mobile-topic-breadcrumb" id="breadcrumb-my-learnings">
+                                      <button class="breadcrumb-back-btn" onclick="mobileBackToCourseOutline('my-learnings')">
+                                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                      </button>
+                                      <span class="breadcrumb-course-name" id="breadcrumb-course-my-learnings">My Bookmarks</span>
+                                      <span class="breadcrumb-separator">›</span>
+                                      <span class="breadcrumb-topic-name" id="breadcrumb-topic-my-learnings">Select a topic</span>
+                                  </div>
+                                  <div class="chapter-expand-handle" onclick="expandchaptersidebar('my-learnings')" title="expand sidebar">
+                                      <i data-lucide="chevron-right"></i>
+                                  </div>
+                                  <!-- Dark header with unbookmark + fullscreen -->
+                                  <div class="viewer-dark-header">
+                                      <button class="viewer-ghost-btn viewer-bookmark-btn" id="viewer-bookmark-my-learnings" onclick="toggleViewerBookmark('my-learnings')">
+                                          <i data-lucide="bookmark-minus" width="16" height="16"></i>
+                                          <span>Remove Bookmark</span>
+                                      </button>
+                                      <span class="bookmark-toast" id="bookmark-toast-my-learnings">Added to My Bookmarks</span>
+                                      <div class="viewer-header-title" id="viewer-title-my-learnings">Select a topic</div>
+                                      <button class="viewer-ghost-btn viewer-fullscreen-btn" onclick="togglefullscreen('${viewerid}')">
+                                          <i data-lucide="maximize-2" width="16" height="16"></i>
+                                          <span>Fullscreen</span>
+                                      </button>
+                                  </div>
+                                  <!-- Rounded iframe container -->
+                                  <div class="viewer-iframe-wrapper">
+                                      <div class="viewer-screen" id="${viewerid}"></div>
+                                  </div>
+                                  <div class="viewer-title-row" style="display:none;">
                                     <div class="viewer-title-section">
                                         <div class="viewer-title" id="viewer-title-my-learnings">Select a topic</div>
                                         <div class="viewer-submeta">
@@ -11177,6 +12635,12 @@
             // enter canvas mode
             document.body.classList.add('canvas-mode');
 
+            // Clear any inline styles on dark headers so CSS display:none takes effect
+            document.querySelectorAll('.viewer-dark-header').forEach(h => {
+                h.style.removeProperty('display');
+                h.style.removeProperty('visibility');
+            });
+
             // try browser fullscreen for immersion
             const docel = document.documentElement;
             if (docel.requestFullscreen) docel.requestFullscreen().catch(err => console.log(err));
@@ -11228,6 +12692,16 @@
                 console.log('Screen orientation unlock not available');
             }
 
+            // Clear inline zoom styles from iframe so CSS takes over
+            const activeView = document.querySelector('.view-section:not(.hidden)');
+            const iframe = activeView ? activeView.querySelector('.viewer-screen iframe') : null;
+            if (iframe) {
+                iframe.style.removeProperty('transform');
+                iframe.style.removeProperty('width');
+                iframe.style.removeProperty('height');
+                iframe.style.removeProperty('transform-origin');
+            }
+
             // Hide zoom controls
             hideZoomControls();
         };
@@ -11243,14 +12717,22 @@
                     <button id="zoom-out-btn" title="Zoom Out">−</button>
                 `;
                 document.body.appendChild(zoomControls);
+            }
 
-                // Add event listeners
-                document.getElementById('zoom-in-btn').onclick = function (e) {
+            // Always re-bind event listeners to ensure they work
+            const zoomIn = document.getElementById('zoom-in-btn');
+            const zoomOut = document.getElementById('zoom-out-btn');
+            if (zoomIn) {
+                zoomIn.onclick = function (e) {
                     e.preventDefault();
+                    e.stopPropagation();
                     window.canvasZoomIn();
                 };
-                document.getElementById('zoom-out-btn').onclick = function (e) {
+            }
+            if (zoomOut) {
+                zoomOut.onclick = function (e) {
                     e.preventDefault();
+                    e.stopPropagation();
                     window.canvasZoomOut();
                 };
             }
@@ -11301,7 +12783,9 @@
         };
 
         function applyCanvasZoom() {
-            const iframe = document.querySelector('.canvas-mode .viewer-screen iframe');
+            // Find the active view's iframe specifically
+            const activeView = document.querySelector('.view-section:not(.hidden)');
+            const iframe = activeView ? activeView.querySelector('.viewer-screen iframe') : document.querySelector('.canvas-mode .viewer-screen iframe');
             if (iframe) {
                 // Base scale is 0.45 for landscape, multiply by zoom level
                 const baseScale = 0.45;
@@ -11557,6 +13041,9 @@
             }
 
             if (actualProvider === 'my-learnings') {
+                document.body.classList.remove('sidebar-open');
+                document.body.classList.remove('is-topic-view');
+                document.body.classList.add('is-course-view');
                 renderMyLearningsView();
                 if (!skipUrlUpdate) updateurlstate(null, null);
                 if (callback) callback();
@@ -11786,33 +13273,68 @@
 
             function getSearchableItems() {
                 const items = [];
-                const data = window.MOCK_DATA || (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA : null);
-                if (!data) return items;
+
+                // Use window.courses (populated from live API or mock)
+                const availableCourses = window.courses || [];
+                const availableIds = new Set(availableCourses.map(c => c.id));
 
                 // Add courses
-                (data.courses || []).forEach(c => {
+                availableCourses.forEach(c => {
                     items.push({ type: 'course', id: c.id, title: c.title, icon: c.icon_class, sub: '' });
                 });
 
-                // Add simulations from courseData
-                const cd = data.courseData || {};
-                Object.keys(cd).forEach(courseId => {
-                    const course = cd[courseId];
-                    (course.sections || []).forEach(section => {
-                        (section.simulations || []).forEach(sim => {
-                            items.push({
-                                type: 'topic',
-                                courseId: courseId,
-                                courseTitle: course.title,
-                                sectionTitle: section.title,
-                                simId: sim.id,
-                                title: sim.title,
-                                icon: (data.courses.find(c => c.id === courseId) || {}).icon_class || 'fa-solid fa-book',
-                                sub: course.title + ' > ' + section.title
+                // Add topics from API cache (live data) first, then fall back to MOCK_DATA
+                const apiCacheMap = (window.learningapi && apiCache) ? apiCache.cache : null;
+                const usedCourseIds = new Set();
+
+                // Try API cache first (has live data)
+                if (apiCacheMap) {
+                    apiCacheMap.forEach((val, key) => {
+                        if (!key.startsWith('course:')) return;
+                        const courseId = key.replace('course:', '');
+                        if (!availableIds.has(courseId)) return;
+                        const course = val.data;
+                        if (!course || !course.sections) return;
+                        usedCourseIds.add(courseId);
+                        course.sections.forEach(section => {
+                            (section.simulations || section.items || []).forEach(sim => {
+                                items.push({
+                                    type: 'topic',
+                                    courseId: courseId,
+                                    courseTitle: course.title || courseId,
+                                    sectionTitle: section.title || '',
+                                    simId: sim.id,
+                                    title: sim.title || sim.name || '',
+                                    icon: (availableCourses.find(c => c.id === courseId) || {}).icon_class || 'fa-solid fa-book',
+                                    sub: (course.title || courseId) + ' > ' + (section.title || '')
+                                });
                             });
                         });
                     });
-                });
+                }
+
+                // Fall back to MOCK_DATA for courses not in API cache
+                const mockData = (typeof MOCK_DATA !== 'undefined') ? MOCK_DATA : null;
+                if (mockData && mockData.courseData) {
+                    Object.keys(mockData.courseData).forEach(courseId => {
+                        if (!availableIds.has(courseId) || usedCourseIds.has(courseId)) return;
+                        const course = mockData.courseData[courseId];
+                        (course.sections || []).forEach(section => {
+                            (section.simulations || []).forEach(sim => {
+                                items.push({
+                                    type: 'topic',
+                                    courseId: courseId,
+                                    courseTitle: course.title,
+                                    sectionTitle: section.title,
+                                    simId: sim.id,
+                                    title: sim.title || sim.name || '',
+                                    icon: (availableCourses.find(c => c.id === courseId) || {}).icon_class || 'fa-solid fa-book',
+                                    sub: course.title + ' > ' + section.title
+                                });
+                            });
+                        });
+                    });
+                }
 
                 // Add info pages
                 ['About', 'Contact', 'Privacy Policy', 'Terms of Service', 'Cookie Policy'].forEach(p => {
@@ -11901,12 +13423,12 @@
                 searchDropdown.classList.add('hidden');
 
                 if (type === 'course') {
-                    switchProvider(el.dataset.id);
+                    switchprovider(el.dataset.id);
                 } else if (type === 'topic') {
                     // Navigate to course, then select topic
                     const courseId = el.dataset.course;
                     const simId = el.dataset.sim;
-                    switchprovider(courseId, false, function () {
+                    switchprovider(courseId, function () {
                         // Find and click the simulation
                         const simEl = document.querySelector('.chapter-item[data-sim-id="' + simId + '"]');
                         if (simEl) simEl.click();
@@ -12120,37 +13642,32 @@
 
 
         // --- Content dropdown helper ---
-        function populateContentDropdownInline(courses) {
+        function populateContentDropdownInline(courses, categories) {
             const grid = document.getElementById('content-dropdown-grid');
-            if (!grid || !courses || courses.length === 0) return;
-            const sorted = [...courses].sort((a, b) => a.title.localeCompare(b.title));
-            const groups = [
-                { label: 'A - B', filter: t => t[0] >= 'A' && t[0] <= 'B' },
-                { label: 'D - G', filter: t => t[0] >= 'D' && t[0] <= 'G' },
-                { label: 'L - S', filter: t => t[0] >= 'L' && t[0] <= 'Z' }
-            ];
+            if (!grid) return;
             grid.innerHTML = '';
-            groups.forEach(group => {
+            if (!courses || courses.length === 0 || !categories || categories.length === 0) return;
+
+            // Use the same category-based grouping as the sidebar
+            categories.forEach(cat => {
+                const catCourses = courses
+                    .filter(c => c && c.title && c.id && (c.category || 'skill') === cat.id)
+                    .sort((a, b) => a.title.localeCompare(b.title));
+                if (catCourses.length === 0) return;
+
                 const col = document.createElement('div');
                 col.className = 'content-dropdown-col';
                 const header = document.createElement('div');
                 header.className = 'content-dropdown-col-header';
-                header.textContent = group.label;
+                header.textContent = cat.name;
                 col.appendChild(header);
-                const matching = sorted.filter(c => group.filter(c.title));
-                matching.forEach(course => {
+                catCourses.forEach(course => {
                     const link = document.createElement('a');
                     link.href = '#';
                     link.textContent = course.title;
                     link.onclick = (e) => { e.preventDefault(); switchProvider(course.id); };
                     col.appendChild(link);
                 });
-                if (matching.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.style.cssText = 'color: #9ca3af; font-size: 13px; padding: 4px 0;';
-                    empty.textContent = 'Coming soon';
-                    col.appendChild(empty);
-                }
                 grid.appendChild(col);
             });
         }
@@ -12241,10 +13758,10 @@
                         fetch(`${api_base}/api/categories?t=${cacheBust}`)
                     ]);
 
-                    const coursesdata = await coursesres.json();
-                    courses = coursesdata.courses || [];
-                    // Store courses globally for navigation
-                    window.courses = courses;
+                  const coursesdata = await coursesres.json();
+                  courses = (coursesdata.courses || []).filter(c => c && c.title && c.id && c.title.toLowerCase() !== 'null');
+                  // Store courses globally for navigation
+                  window.courses = courses;
 
                     const catsdata = await catsres.json();
                     categories = catsdata.categories || [];
@@ -12346,7 +13863,7 @@
                 }
 
                 // Populate Content dropdown in header nav
-                populateContentDropdownInline(courses);
+                populateContentDropdownInline(courses, categories);
 
                 // restore collapsed states from localstorage
                 restorecollapsedstates();
@@ -12489,6 +14006,25 @@
                 // Apply deeplink (checks URL and localStorage for saved state)
                 await applydeeplink();
                 console.log('learning platform ready!');
+
+                // Background: preload all course data for global search
+                if (!USE_MOCK_DATA && window.courses && window.learningapi) {
+                    setTimeout(() => {
+                        const coursesToPreload = window.courses.map(c => c.id);
+                        let i = 0;
+                        function preloadNext() {
+                            if (i >= coursesToPreload.length) return;
+                            const cid = coursesToPreload[i++];
+                            window.learningapi.cachedapi.getcourse(cid)
+                                .then(() => setTimeout(preloadNext, 100))
+                                .catch(() => setTimeout(preloadNext, 100));
+                        }
+                        preloadNext();
+                    }, 2000); // Start 2s after page ready to not interfere with user interaction
+                }
+                // Remove loading overlay
+                const loadingOverlay = document.getElementById('app-loading-overlay');
+                if (loadingOverlay) loadingOverlay.style.display = 'none';
             } catch (error) {
                 console.error('failed to initialize:', error);
                 // show error in sidebar
@@ -12501,6 +14037,10 @@
                             `;
                 }
             }
+
+            // Always remove loading overlay (success or error)
+            const loadingOverlayFinal = document.getElementById('app-loading-overlay');
+            if (loadingOverlayFinal) loadingOverlayFinal.style.display = 'none';
 
             const footerSpan = document.querySelector('.footer span:first-child') || document.querySelector('.main-footer span:first-child');
             if (footerSpan) {
@@ -12530,6 +14070,40 @@
             }
         }
         window.toggleSidebar = toggleSidebar;
+
+        // Sidebar search filter
+        function filterSidebarCourses(query) {
+            const container = document.getElementById('dynamic-sidebar-content');
+            if (!container) return;
+            const boxes = container.querySelectorAll('.sidebar-category-box');
+            const q = query.toLowerCase().trim();
+            boxes.forEach(box => {
+                if (!q) {
+                    box.style.display = '';
+                    box.querySelectorAll('.sidebar-item').forEach(item => item.style.display = '');
+                    return;
+                }
+                const items = box.querySelectorAll('.sidebar-item');
+                let hasMatch = false;
+                items.forEach(item => {
+                    const label = item.textContent.toLowerCase();
+                    if (label.includes(q)) {
+                        item.style.display = '';
+                        hasMatch = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                // Also check category header text
+                const header = box.querySelector('.sidebar-header');
+                if (header && header.textContent.toLowerCase().includes(q)) {
+                    hasMatch = true;
+                    box.querySelectorAll('.sidebar-item').forEach(item => item.style.display = '');
+                }
+                box.style.display = hasMatch ? '' : 'none';
+            });
+        }
+        window.filterSidebarCourses = filterSidebarCourses;
 
         function closeContentDropdown() {
             const panel = document.getElementById('content-dropdown-panel');
@@ -12596,6 +14170,21 @@
                     const isMobile = window.matchMedia('(max-width: 900px)').matches;
                     if (!isMobile) return;
                     document.body.classList.toggle('sidebar-open');
+                });
+            }
+
+            // Mobile header back button click handler
+            const mobileBackBtn = document.getElementById('mobile-header-back-btn');
+            if (mobileBackBtn) {
+                mobileBackBtn.addEventListener('click', function () {
+                    // Find the currently active course ID
+                    const activeView = document.querySelector('#dynamic-course-views .view-section:not(.hidden)');
+                    if (activeView) {
+                        const courseId = activeView.id.replace('view-', '');
+                        if (typeof mobileBackToCourseOutline === 'function') {
+                            mobileBackToCourseOutline(courseId);
+                        }
+                    }
                 });
             }
 
@@ -12770,12 +14359,134 @@
         });
     </script>
     <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleAuth()"></script>
-    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9ca62535ed77170f',t:'MTc3MDUwMTQ3MQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
-    <script defer
-        src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015"
-        integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ=="
-        data-cf-beacon='{"version":"2024.11.0","token":"60eb89d04e2848889b5d60f6f5e2ede1","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}'
-        crossorigin="anonymous"></script>
-</body>
+    <!-- MOBILE BOTTOM NAV BAR -->
+    <nav class="mobile-bottom-nav">
+        <button class="bottom-nav-item active" onclick="switchProvider('home'); setActiveBottomNav(this);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+        </button>
+        <button class="bottom-nav-item" onclick="toggleSidebar(); setActiveBottomNav(this);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>Content</span>
+        </button>
+        <button class="bottom-nav-item" onclick="switchProvider('my-learnings'); setActiveBottomNav(this);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>Bookmarks</span>
+        </button>
+        <button class="bottom-nav-item" onclick="document.getElementById('sidebar-search-input').focus(); toggleSidebar(); setActiveBottomNav(this);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search</span>
+        </button>
+    </nav>
 
-</html>
+    <script>
+    // Bottom nav active state
+    function setActiveBottomNav(el) {
+        document.querySelectorAll('.bottom-nav-item').forEach(function(btn) {
+            btn.classList.remove('active');
+        });
+        if (el) el.classList.add('active');
+        // Re-init lucide icons for bottom nav
+        if (window.lucide) lucide.createIcons();
+    }
+    </script>
+
+    <!-- ===== SIMULATION PROTECTION ===== -->
+    <script>
+    (function() {
+        'use strict';
+
+        // --- 1. Disable right-click on simulation areas ---
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.closest('.viewer-screen') || e.target.closest('.viewer-pane') ||
+                e.target.tagName === 'IFRAME') {
+                e.preventDefault();
+                return false;
+            }
+        }, true);
+
+        // --- 3. Block DevTools keyboard shortcuts ---
+        document.addEventListener('keydown', function(e) {
+            // F12
+            if (e.key === 'F12') { e.preventDefault(); return false; }
+            // Ctrl+Shift+I (Inspector)
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) { e.preventDefault(); return false; }
+            // Ctrl+Shift+J (Console)
+            if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) { e.preventDefault(); return false; }
+            // Ctrl+Shift+C (Element picker)
+            if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); return false; }
+            // Ctrl+U (View source)
+            if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) { e.preventDefault(); return false; }
+            // Cmd variants for Mac
+            if (e.metaKey && e.altKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j')) { e.preventDefault(); return false; }
+        }, true);
+
+        // --- 4. Detect DevTools open and blur simulations ---
+        var _devtoolsOpen = false;
+        var _checkDevtools = function() {
+            var widthThreshold = window.outerWidth - window.innerWidth > 160;
+            var heightThreshold = window.outerHeight - window.innerHeight > 160;
+            var isOpen = widthThreshold || heightThreshold;
+
+            if (isOpen !== _devtoolsOpen) {
+                _devtoolsOpen = isOpen;
+                var iframes = document.querySelectorAll('.viewer-screen iframe');
+                iframes.forEach(function(f) {
+                    f.style.filter = isOpen ? 'blur(20px)' : 'none';
+                    f.style.pointerEvents = isOpen ? 'none' : 'auto';
+                });
+                var screens = document.querySelectorAll('.viewer-screen');
+                screens.forEach(function(s) {
+                    if (isOpen) {
+                        if (!s.querySelector('.devtools-warning')) {
+                            var warn = document.createElement('div');
+                            warn.className = 'devtools-warning';
+                            warn.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);color:#ff4444;font-size:18px;font-weight:700;z-index:999;text-align:center;padding:20px;';
+                            warn.textContent = 'Developer tools detected. Simulation content is protected.';
+                            s.appendChild(warn);
+                        }
+                    } else {
+                        var w = s.querySelector('.devtools-warning');
+                        if (w) w.remove();
+                    }
+                });
+            }
+        };
+        setInterval(_checkDevtools, 1000);
+
+        // --- 5. Console trap: override console.log to strip simulation URLs ---
+        var _origLog = console.log;
+        console.log = function() {
+            var args = Array.from(arguments).map(function(a) {
+                if (typeof a === 'string' && a.includes('api.gradstudio.org')) return '[protected]';
+                return a;
+            });
+            _origLog.apply(console, args);
+        };
+
+        // --- 6. Disable drag on iframes ---
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IFRAME' || e.target.closest('.viewer-screen')) {
+                e.preventDefault();
+            }
+        }, true);
+
+        // --- 7. Disable Save As (Ctrl+S) on simulation pages ---
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                if (document.querySelector('.viewer-screen iframe')) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        }, true);
+
+        // --- 8. MutationObserver: remove src attribute from iframes if someone tries to read DOM ---
+        // (Iframes get src set via JS, observer makes it harder to scrape statically)
+        var _protectIframes = new MutationObserver(function(mutations) {
+            mutations.forEach(function(m) {
+                m.addedNodes.forEach(function(node) {
+                    if (node.tagName === 'IFRAME' && node.closest && node.closest('.viewer-screen')) {
+                        // Add sandbox and referrer policy
+                        node.setAttribute('referrerpolicy', 'no-referrer');
+                  

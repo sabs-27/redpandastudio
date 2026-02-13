@@ -51,6 +51,7 @@ import {
   handleResolveReport
 } from './handlers/adminAnalytics.js';
 import { handleAdminUploadSimulation } from './handlers/adminUpload.js';
+import { handleSyncContent } from './handlers/adminSync.js';
 
 async function requireAdmin(request, env) {
   // Disabled for legacy compatibility: return silently
@@ -638,6 +639,16 @@ export default {
           try {
             await requireAdmin(request);
             return await handleAdminBulkUpload(request, env, corsHeaders);
+          } catch (e) {
+            return jsonResponse({ error: { code: e.message, message: 'Access Denied' } }, 403, corsHeaders);
+          }
+        }
+
+        // POST /api/admin/sync-content - Sync R2 to D1
+        if (path === '/api/admin/sync-content' && request.method === 'POST') {
+          try {
+            await requireAdmin(request);
+            return await handleSyncContent(request, env, corsHeaders);
           } catch (e) {
             return jsonResponse({ error: { code: e.message, message: 'Access Denied' } }, 403, corsHeaders);
           }
@@ -1358,6 +1369,7 @@ async function handleGetCourse(courseId, request, env, corsHeaders) {
         sim.icon_class as sim_icon,
         sim.is_locked as sim_locked,
         sim.has_simulation,
+        sim.file_path,
         sim.display_order as sim_order,
         sim.upload_date,
         COALESCE(st.views, 0) as views,
@@ -1403,7 +1415,7 @@ async function handleGetCourse(courseId, request, env, corsHeaders) {
         WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
         ORDER BY sec.display_order, sim.display_order
       `).bind(courseId).all());
-    }
+  }
 
   if (results.length === 0) {
     // Check if course exists but has no data
@@ -1467,6 +1479,8 @@ async function handleGetCourse(courseId, request, env, corsHeaders) {
         // Original line (pre-session): link: row.has_simulation ? `simulations/${courseId}/${row.slug}/index.html` : null,
         // Intermediate line (session): link: row.file_path || `simulations/${courseId}/${row.slug}/index.html`,
         link: row.has_simulation ? (row.file_path || `simulations/${courseId}/${row.slug}/index.html`) : null,
+        file_path: row.file_path || (row.has_simulation ? `simulations/${courseId}/${row.slug}/index.html` : null),
+        simulation_id: row.sim_id,
         display_order: row.sim_order,
         views: row.views,
         likes: row.likes,

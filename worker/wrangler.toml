@@ -35,7 +35,7 @@ bucket_name = "learning-simulations"
 
 [vars]
 ENVIRONMENT = "production"
-ALLOWED_ORIGINS = "https://learning-platform-api.sabareeshrao.workers.dev,http://localhost:3000,http://localhost:5173"
+ALLOWED_ORIGINS = "https://gradstudio.org,https://www.gradstudio.org,https://learning-platform-api.sabareeshrao.workers.dev,http://localhost:3000,http://localhost:5173"
 MAX_CACHE_TTL = "900"
 
 # Scheduled job for syncing KV to D1
